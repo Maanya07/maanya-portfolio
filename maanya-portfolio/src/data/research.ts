@@ -7,9 +7,10 @@ import type { BrickColor } from '../components/bricks/palette'
 
 export interface ResearchPerson {
   name: string
-  /** e.g. 'Faculty advisor', 'Co-author' */
+  /** e.g. 'Faculty advisor' */
   role?: string
-  url?: string
+  /** Optional profile link (personal site, LinkedIn, Google Scholar). The name becomes a link. */
+  profileUrl?: string
 }
 
 /** A link in the Research materials row */
@@ -36,9 +37,13 @@ export interface ResearchProject {
   id: string
   title: string
   subtitle?: string
-  /** One line, e.g. 'Disrupt Quantitative Research Team · Northeastern University' */
+  /**
+   * Everyone who wrote the study, in byline order. Shown as an author line under the title,
+   * all names with equal weight. Two or more authors also label the file "Collaborative research".
+   */
+  authors: ResearchPerson[]
+  /** One line, shown under the authors, e.g. 'Disrupt Quantitative Research Team · Northeastern University' */
   affiliation: string
-  team?: string
   timeline?: string
   /** Shown once, on the stamp at the top of the file */
   status: string
@@ -47,13 +52,15 @@ export interface ResearchProject {
   abstract?: string[]
   /** Shown in order: e.g. Why it matters, Data, Method, Key findings, Limitations */
   sections?: ResearchSection[]
-  /** Your own part of a collaborative study, in the first person */
+  /**
+   * Your own part of a collaborative study, shown under "My contributions". Write it in the first
+   * person ("I"); write everything else (question, sections) as "we", the shared work.
+   */
   contributions?: { paragraphs?: string[]; bullets: string[] }
   areas?: string[]
   tools?: string[]
   /** Repository, documents, the paper, a poster or slides */
   materials?: ResearchMaterial[]
-  authors?: ResearchPerson[]
   advisors?: ResearchPerson[]
   publications?: { citation: string; url?: string }[]
   presentations?: { title: string; venue?: string; date?: string; url?: string }[]
@@ -67,11 +74,12 @@ export const research: ResearchProject[] = [
   {
     // Source: github.com/Maanya07/Quant-Research (spec.md signed 2026-11-30, docs/results.md,
     // docs/data_checks.md). Contributions: commit history and spec.md section 15 task owners.
+    // Authors: both are listed in spec.md.
     id: 'bond-etf-discounts',
     title: 'Understanding Bond ETF Discounts',
     subtitle: 'How the gap between a bond ETF’s price and the value of its holdings closes',
+    authors: [{ name: 'Maanya Jagannathan' }, { name: 'Om Patel' }],
     affiliation: 'Disrupt Quantitative Research Team · Northeastern University',
-    team: 'Two researchers',
     timeline: 'Fall 2026',
     status: 'Manuscript in preparation',
     question:
@@ -96,31 +104,31 @@ export const research: ResearchProject[] = [
       {
         title: 'Method',
         bullets: [
-          'Wrote down the definitions, event rules and analysis plan in a signed specification, with a dated change log for every later change.',
-          'For each event, split the narrowing of the gap over the next five trading days into the part that came from the ETF price and the part that came from NAV.',
-          'Compared events by fund type, discount size, how quickly the discount formed and market conditions: calm periods, 2020 credit stress and 2022 rate stress.',
-          'Summarized groups with medians, aggregate shares and calendar-week bootstrap intervals, alongside regressions with clustered, Newey-West and Driscoll-Kraay standard errors.',
-          'Checked the pipeline against published work: our same-day link between NAV and price returns for Treasury funds (0.95) matches Shim and Todorov (0.94).',
+          'We wrote down the definitions, event rules and analysis plan in a signed specification, with a dated change log for every later change.',
+          'For each event, we split the narrowing of the gap over the next five trading days into the part that came from the ETF price and the part that came from NAV.',
+          'We compared events by fund type, discount size, how quickly the discount formed and market conditions: calm periods, 2020 credit stress and 2022 rate stress.',
+          'We summarized groups with medians, aggregate shares and calendar-week bootstrap intervals, alongside regressions with clustered, Newey-West and Driscoll-Kraay standard errors.',
+          'We checked the pipeline against published work: our same-day link between NAV and price returns for Treasury funds (0.95) matches Shim and Todorov (0.94).',
         ],
       },
       {
         title: 'Key findings',
         note: 'Historical associations in the 2015–2026 sample, not forecasts',
         bullets: [
-          'Across the 192 events whose gap narrowed by at least a quarter, the ETF price and NAV each did roughly half of the narrowing over five trading days.',
+          'Across the 192 events whose gap narrowed by at least a quarter, we found that the ETF price and NAV each did roughly half of the narrowing over five trading days.',
           'In calm markets, the ETF price rising did most of the work.',
           'In the 2022 rate selloff, NAV falling did most of the work while the ETF price also fell, though the intervals for this group include zero.',
           'Fund type, discount size and how the discount formed did not reliably separate the groups.',
-          'Data checks traced a sudden calming of Treasury-fund gaps on January 11, 2021 to a likely change in bond pricing time (3pm to 4pm), so earlier Treasury events outside the 2020 stress window were flagged and left out of the summaries.',
+          'Our data checks traced a sudden calming of Treasury-fund gaps on January 11, 2021 to a likely change in bond pricing time (3pm to 4pm), so we flagged earlier Treasury events outside the 2020 stress window and left them out of the summaries.',
         ],
       },
       {
         title: 'Limitations',
         bullets: [
-          'There was no out-of-sample test, so the results do not measure forecasting accuracy.',
+          'We did not run an out-of-sample test, so the results do not measure forecasting accuracy.',
           'Stress periods are thin: the 2020 credit-stress estimates rest on seven calendar weeks.',
           'NAV and closing prices are not recorded at exactly the same moment.',
-          'All funds come from one issuer, iShares, and the muni results rest on two funds.',
+          'All the funds we studied come from one issuer, iShares, and our muni results rest on two funds.',
         ],
       },
     ],

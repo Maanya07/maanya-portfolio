@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react'
+import { Fragment, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react'
 import { research, type ResearchMaterial, type ResearchPerson, type ResearchProject } from '../data/research'
 import { Panel } from '../components/Panel'
 import { PALETTE } from '../components/bricks/palette'
@@ -111,6 +111,34 @@ export function Research() {
   )
 }
 
+function PersonName({ person }: { person: ResearchPerson }) {
+  return person.profileUrl ? (
+    <a href={person.profileUrl} target="_blank" rel="noreferrer">
+      {person.name}
+    </a>
+  ) : (
+    <>{person.name}</>
+  )
+}
+
+/** Academic author line: every name set the same way, joined with commas and a final "&". */
+function Byline({ authors }: { authors: ResearchPerson[] }) {
+  if (!authors.length) return null
+  return (
+    <p className="rfile__byline">
+      <span className="visually-hidden">{authors.length > 1 ? 'Authors: ' : 'Author: '}</span>
+      {authors.map((a, i) => (
+        <Fragment key={a.name}>
+          {i > 0 && <span className="rfile__byline-sep">{i === authors.length - 1 ? ' & ' : ', '}</span>}
+          <span className="rfile__author">
+            <PersonName person={a} />
+          </span>
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
 function People({ title, people }: { title: string; people?: ResearchPerson[] }) {
   if (!people?.length) return null
   return (
@@ -119,13 +147,7 @@ function People({ title, people }: { title: string; people?: ResearchPerson[] })
       <ul className="rfile__people">
         {people.map((p) => (
           <li key={p.name}>
-            {p.url ? (
-              <a href={p.url} target="_blank" rel="noreferrer">
-                {p.name}
-              </a>
-            ) : (
-              p.name
-            )}
+            <PersonName person={p} />
             {p.role && <span> · {p.role}</span>}
           </li>
         ))}
@@ -164,13 +186,13 @@ interface ResearchFileProps {
 function ResearchFile({ project: r, animate, ref }: ResearchFileProps) {
   // the finished paper, when there is one, leads the row
   const materials = [...(r.materials ?? [])].sort((a, b) => Number(b.kind === 'paper') - Number(a.kind === 'paper'))
-  const facts = [
-    { label: 'Timeline', value: r.timeline },
-    { label: 'Team', value: r.team },
-  ].filter((f): f is { label: string; value: string } => Boolean(f.value))
+  const facts = [{ label: 'Timeline', value: r.timeline }].filter(
+    (f): f is { label: string; value: string } => Boolean(f.value),
+  )
   const hasSide =
     facts.length > 0 ||
-    Boolean(r.contributions?.bullets.length || r.authors?.length || r.advisors?.length || r.areas?.length || r.tools?.length)
+    Boolean(r.contributions?.bullets.length || r.advisors?.length || r.areas?.length || r.tools?.length)
+  const collaborative = r.authors.length > 1
 
   return (
     <article
@@ -187,11 +209,13 @@ function ResearchFile({ project: r, animate, ref }: ResearchFileProps) {
         <div className="rfile__sheet">
           <header className="rfile__head">
             <div>
-              <p className="rfile__kicker">{r.affiliation}</p>
+              {collaborative && <p className="rfile__kicker">Collaborative research</p>}
               <h3 id="research-file-title" className="rfile__title">
                 {r.title}
               </h3>
               {r.subtitle && <p className="rfile__subtitle">{r.subtitle}</p>}
+              <Byline authors={r.authors} />
+              <p className="rfile__affiliation">{r.affiliation}</p>
             </div>
             <p className="rfile__stamp">{r.status}</p>
           </header>
@@ -315,7 +339,6 @@ function ResearchFile({ project: r, animate, ref }: ResearchFileProps) {
                 )}
                 {r.contributions?.bullets.length ? (
                   <section className="rfile__mine" aria-labelledby="rmine-label">
-                    <p className="rfile__stamp-mine">My part · individual work</p>
                     <h4 id="rmine-label" className="rfile__label">
                       My contributions
                     </h4>
@@ -329,7 +352,6 @@ function ResearchFile({ project: r, animate, ref }: ResearchFileProps) {
                     </ul>
                   </section>
                 ) : null}
-                <People title="Authors" people={r.authors} />
                 <People title="Faculty advisors" people={r.advisors} />
                 <Chips title="Research areas" items={r.areas} />
                 <Chips title="Tools used" items={r.tools} />

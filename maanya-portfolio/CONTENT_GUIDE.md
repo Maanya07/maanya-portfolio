@@ -81,15 +81,19 @@ Use backticks (`` ` ``) around a review that spans several lines.
 
 Open `src/data/research.ts`, copy the existing object in the `research` list and edit it.
 
-- **Required:** `id`, `title`, `affiliation` (one line) and `status`. The status is shown once, on the stamp, e.g. `'Manuscript in preparation'`.
+- **Required:** `id`, `title`, `authors`, `affiliation` (one line) and `status`. The status is shown once, on the stamp, e.g. `'Manuscript in preparation'`.
+- **Header:** the title, `subtitle`, then an author line and the affiliation, like a paper.
+  - `authors`: a list of `{ name, role?, profileUrl? }` in byline order, e.g. `[{ name: 'Maanya Jagannathan' }, { name: 'Om Patel' }]`. Every name is set in the same size and weight; with a `profileUrl` the name becomes a link. Add a co-author's profile link only if they share one.
+  - Two or more authors also label the file "Collaborative research".
+- **Voice:** write the shared work (`question`, `sections`) as "we", and only `contributions` as "I".
 - **Main column:**
   - `question`: the research question.
   - `abstract`: paragraphs.
   - `sections`: a list of `{ title, paragraphs?, bullets?, note? }`, shown in order, e.g. Why it matters, Data, Method, Key findings, Limitations. `note` adds a small label under the title, such as "not forecasts".
 - **Side column:**
-  - `timeline` and `team`.
-  - `contributions: { paragraphs?, bullets }`: your own part, in the first person, with a red "My part" stamp.
-  - `authors` and `advisors`: `{ name, role?, url? }`.
+  - `timeline`.
+  - `contributions: { paragraphs?, bullets }`: your own part, in the first person, under the heading "My contributions".
+  - `advisors`: `{ name, role?, profileUrl? }`.
   - `areas` and `tools`: chips.
 - **Research materials row:** `materials`, a list of `{ kind, label, detail?, url }`.
   - `kind: 'code'` is a blue repository button.
