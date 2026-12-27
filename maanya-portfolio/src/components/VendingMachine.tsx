@@ -47,7 +47,6 @@ export function VendingMachine({ projects, selectedId, onSelect }: VendingMachin
                   <span className="vm-slot__box" aria-hidden="true" />
                   <span className="vm-slot__text">
                     <span className="vm-slot__name">{p.shortName ?? p.name}</span>
-                    {p.status === 'draft' && <span className="vm-slot__status">In the workshop</span>}
                   </span>
                 </button>
               </li>

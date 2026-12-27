@@ -182,7 +182,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 4px 14px;
+  min-height: 56px;
+  padding: 6px 4px 14px 2px;
 }
 
 /* the section's name, as a brick tile */
@@ -194,13 +195,15 @@ body {
   position: relative;
   margin: 0;
   display: inline-block;
-  padding: 8px 18px 7px;
+  min-width: 132px;
+  padding: 9px 20px 8px;
   border-radius: 3px;
   background: var(--tag);
   color: var(--tag-ink);
-  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  font-size: clamp(1.08rem, 2.2vw, 1.28rem);
   font-weight: 750;
-  font-stretch: 104%;
+  font-stretch: 106%;
+  letter-spacing: -0.005em;
   line-height: 1.15;
   box-shadow:
     inset 0 1px 0 var(--tag-hi),
@@ -210,6 +213,7 @@ body {
 }
 
 .panel__meta {
+  padding-right: 2px;
   font-size: 0.88rem;
   font-weight: 650;
   color: var(--frame-ink);
@@ -262,9 +266,17 @@ body {
 
 .brick-btn:hover:not(:disabled) {
   background: var(--b-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 var(--b-hi),
+    0 0 0 1px var(--outline-strong),
+    0 4px 0 var(--b-lo),
+    0 4px 0 1px var(--outline-strong),
+    0 10px 14px -8px var(--shadow);
 }
 
-.brick-btn:active:not(:disabled) {
+.brick-btn:active:not(:disabled),
+.brick-btn:hover:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
     inset 0 1px 0 var(--b-hi),
@@ -276,6 +288,14 @@ body {
 .brick-btn:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brick-btn,
+  .brick-btn:hover:not(:disabled) {
+    transition: background-color 0.15s;
+    transform: none;
+  }
 }
 
 .brick-btn--blue {
@@ -316,6 +336,17 @@ body {
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.42);
   font-size: 0.78rem;
   font-weight: 800;
+}
+
+.brick-btn--paper .brick-btn__glyph {
+  background: var(--sky-tint);
+  box-shadow: inset 0 0 0 1.5px var(--sky-edge);
+  color: var(--blue);
+}
+
+.brick-btn--paper .brick-btn__detail {
+  color: var(--ink-soft);
+  opacity: 1;
 }
 
 .brick-btn__text {
@@ -395,20 +426,32 @@ body {
 .swatch--darkGray { --sw: #5e6673; }
 .swatch--lightGray { --sw: var(--sky); }
 
-/* ---------- Missing content ---------- */
-.missing {
-  margin: 8px 0 0;
-  font-size: 0.88rem;
-  font-style: italic;
+/* ---------- Section introduction under a heading plaque ---------- */
+.lede {
+  margin: 0 0 18px;
+  max-width: 62ch;
   color: var(--ink-soft);
 }
 
-.missing--dev {
-  font-style: normal;
-  font-weight: 650;
-  color: #4a3500;
-  background: repeating-linear-gradient(135deg, #fbe7a6 0 10px, #f6dc8a 10px 20px);
-  border: 1.5px dashed var(--yellow-lo);
+/* ---------- Skip link: hidden until focused ---------- */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 8px 14px;
   border-radius: 3px;
-  padding: 6px 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--outline-strong), 0 3px 0 var(--yellow-lo);
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+main:focus {
+  outline: none;
 }

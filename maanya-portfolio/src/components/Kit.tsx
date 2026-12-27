@@ -1,9 +1,8 @@
-import type { CSSProperties } from 'react'
-import type { Project } from '../data/projects'
+import { useRef, useState, type CSSProperties } from 'react'
+import type { BookletPage, Project } from '../data/projects'
 import { PALETTE } from './bricks/palette'
 import { SceneArt } from './bricks/scenes'
 import { Booklet } from './Booklet'
-import { Missing } from './Missing'
 import './Kit.css'
 
 interface KitProps {
@@ -12,11 +11,41 @@ interface KitProps {
   animate: boolean
 }
 
+type Turn = { index: number; direction: 'next' | 'prev' | 'none' }
+
+/** A page with nothing to show is left out of the booklet entirely. */
+const hasContent = (p: BookletPage) =>
+  p.paragraphs.length > 0 || Boolean(p.bullets?.length) || Boolean(p.stats?.length) || Boolean(p.links?.some((l) => l.url))
+
 export function Kit({ project, animate }: KitProps) {
   const c = PALETTE[project.boxColor]
   const boxStyle = { '--box': c.base, '--box-dark': c.dark, '--box-ink': c.ink } as CSSProperties
   const headingId = `kit-${project.id}`
-  const ready = project.status === 'ready'
+  const pages = project.booklet.filter(hasContent)
+  const hasBooklet = pages.length > 0
+  // Only links with a real destination become buttons; a private repository gets a quiet note.
+  const links = project.links.filter((l) => l.url || l.private)
+
+  // The booklet's page lives here so "My contributions" can open it at the right page.
+  const [turn, setTurn] = useState<Turn>({ index: 0, direction: 'none' })
+  const bookletRef = useRef<HTMLElement>(null)
+  const contributionsPage = pages.findIndex((p) => p.kind === 'contributions')
+
+  function turnTo(index: number) {
+    setTurn((t) => ({ index, direction: index === t.index ? t.direction : index > t.index ? 'next' : 'prev' }))
+  }
+
+  function openContributions() {
+    turnTo(contributionsPage)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    bookletRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
+    bookletRef.current?.focus({ preventScroll: true })
+  }
+
+  const facts = [
+    { label: 'Team', value: project.team },
+    { label: 'Course', value: project.affiliation },
+  ].filter((f): f is { label: string; value: string } => Boolean(f.value))
 
   return (
     <article className={`kit${animate ? ' kit--animate' : ''}`} aria-labelledby={headingId}>
@@ -29,10 +58,12 @@ export function Kit({ project, animate }: KitProps) {
           <div className="boxart__stage">
             <SceneArt scene={project.scene} label={project.sceneLabel} />
           </div>
-          <figcaption className="boxart__foot">
-            <span>{project.period ?? 'In the workshop'}</span>
-            <span>{ready ? `${project.tech.length} parts` : 'Kit in progress'}</span>
-          </figcaption>
+          {(project.period || project.tech.length > 0) && (
+            <figcaption className="boxart__foot">
+              <span>{project.period}</span>
+              {project.tech.length > 0 && <span>{project.tech.length} parts</span>}
+            </figcaption>
+          )}
         </figure>
 
         <div className="kit__info">
@@ -40,11 +71,18 @@ export function Kit({ project, animate }: KitProps) {
           <h3 id={headingId} className="kit__name">{project.name}</h3>
           {project.subtitle && <p className="kit__subtitle">{project.subtitle}</p>}
 
-          {project.summary ? (
-            <p className="kit__summary">{project.summary}</p>
-          ) : (
-            <Missing note={project.missing ?? 'Summary'} fallback="This kit is still on the workbench. Details coming soon." />
+          {facts.length > 0 && (
+            <dl className="kit__facts">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
+
+          {project.summary && <p className="kit__summary">{project.summary}</p>}
 
           {project.tech.length > 0 && (
             <div className="callout callout--tight">
@@ -57,16 +95,23 @@ export function Kit({ project, animate }: KitProps) {
             </div>
           )}
 
-          {project.links.length > 0 && (
+          {(links.length > 0 || contributionsPage >= 0) && (
             <ul className="kit__links">
-              {project.links.map((l) => (
+              {contributionsPage >= 0 && (
+                <li>
+                  <button type="button" className="brick-btn brick-btn--sm" onClick={openContributions}>
+                    My contributions
+                  </button>
+                </li>
+              )}
+              {links.map((l) => (
                 <li key={l.label}>
                   {l.url ? (
                     <a className="brick-btn brick-btn--sm brick-btn--blue" href={l.url} target="_blank" rel="noreferrer">
                       {l.label} ↗
                     </a>
                   ) : (
-                    <span className="kit__soon">{l.label}: link coming soon</span>
+                    <span className="kit__note">{l.label}: private repository</span>
                   )}
                 </li>
               ))}
@@ -75,8 +120,15 @@ export function Kit({ project, animate }: KitProps) {
         </div>
       </div>
 
-      {ready && project.booklet.length > 0 && (
-        <Booklet key={project.id} title={project.name} pages={project.booklet} />
+      {hasBooklet && (
+        <Booklet
+          ref={bookletRef}
+          title={project.name}
+          pages={pages}
+          index={turn.index}
+          direction={turn.direction}
+          onIndexChange={turnTo}
+        />
       )}
     </article>
   )

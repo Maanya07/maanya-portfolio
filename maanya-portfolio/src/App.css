@@ -61,14 +61,90 @@
   color: var(--yellow);
 }
 
-@media (max-width: 560px) {
-  .brand span {
+/* the page you're on: a small yellow plate under its name */
+.topnav a[aria-current='page'] {
+  position: relative;
+  background: var(--blue-lo);
+  color: var(--yellow);
+}
+
+.topnav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--yellow);
+}
+
+/* only shown on phones (see below) */
+.topbar__resume {
+  display: none;
+}
+
+/* The links don't fit beside the name on phones: the name gets its own row */
+@media (max-width: 760px) {
+  .topbar__resume {
+    display: block;
+    margin-left: auto;
+    padding: 4px 10px 3px;
+    border-radius: 3px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: inset 0 1px 0 var(--yellow-hi), 0 0 0 1px var(--outline-strong), 0 2px 0 var(--yellow-lo);
+  }
+
+  .topbar__resume:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 0 var(--yellow-hi), 0 0 0 1px var(--outline-strong);
+  }
+
+  .topnav__resume {
     display: none;
   }
 
+  html {
+    scroll-padding-top: 112px;
+  }
+
+  .topbar__inner {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 8px 12px 6px;
+  }
+
+  .topbar nav {
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topnav {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
   .topnav a {
-    padding: 8px 8px;
-    font-size: 0.88rem;
+    padding: 7px 7px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  .topnav a[aria-current='page']::after {
+    left: 7px;
+    right: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  .topnav a {
+    padding-inline: 3px;
+    font-size: 0.76rem;
   }
 }
 
@@ -349,6 +425,13 @@
   }
 }
 
+/* ---------- Not found ---------- */
+.notfound {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
 /* ---------- Inventory ---------- */
 .inventory {
   display: grid;
@@ -393,6 +476,28 @@
 
 .footer__name {
   font-weight: 750;
+}
+
+.footer__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer__name a:hover {
+  color: var(--yellow);
+}
+
+/* Reading opens the bookshelf */
+.footer__interest {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.footer__interest:hover {
+  color: var(--yellow);
 }
 
 .footer__extras {

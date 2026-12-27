@@ -1,80 +1,116 @@
-import { useRef, useState } from 'react'
+import { Fragment, useEffect } from 'react'
 import { profile } from './data/profile'
-import { projects } from './data/projects'
-import { ProfileCard } from './components/ProfileCard'
-import { Experience } from './components/Experience'
-import { Inventory } from './components/Inventory'
-import { Panel } from './components/Panel'
-import { VendingMachine } from './components/VendingMachine'
-import { Kit } from './components/Kit'
+import { books } from './data/books'
 import { Brick } from './components/bricks/Brick'
+import { Home } from './pages/Home'
+import { Research } from './pages/Research'
+import { Bookshelf } from './pages/Bookshelf'
+import { NotFound } from './pages/NotFound'
+import { Link } from './components/Link'
+import { useRoute, useScrollManagement, useUrl, type Route } from './router'
 import './App.css'
 
-const firstReady = projects.find((p) => p.status === 'ready') ?? projects[0]
+const TITLES: Record<Route, string> = {
+  home: `${profile.name} · Portfolio`,
+  research: `Research · ${profile.name}`,
+  bookshelf: `Bookshelf · ${profile.name}`,
+  notFound: `Page not found · ${profile.name}`,
+}
+
+/**
+ * The bookshelf stays out of the navigation (and the footer's Reading link stays plain text)
+ * until src/data/books.ts has at least one book. The /bookshelf page itself always works.
+ */
+const SHOW_BOOKSHELF = books.length > 0
+
+/** Section links point at the home page, so they work from every page. */
+const NAV: { label: string; to: string; route?: Route }[] = [
+  { label: 'Experience', to: '/#experience' },
+  { label: 'Projects', to: '/#projects' },
+  { label: 'Research', to: '/research', route: 'research' },
+  ...(SHOW_BOOKSHELF ? [{ label: 'Bookshelf', to: '/bookshelf', route: 'bookshelf' as const }] : []),
+  { label: 'Skills', to: '/#skills' },
+]
+
+const interestLink = (interest: string): string | undefined => {
+  const to = profile.interestLinks[interest]
+  return to === '/bookshelf' && !SHOW_BOOKSHELF ? undefined : to
+}
 
 function App() {
-  const [selectedId, setSelectedId] = useState(firstReady.id)
-  const [pressed, setPressed] = useState(false)
-  const kitRef = useRef<HTMLDivElement>(null)
-  const project = projects.find((p) => p.id === selectedId) ?? firstReady
+  const url = useUrl()
+  const route = useRoute()
+  useScrollManagement(url)
 
-  function select(id: string) {
-    setSelectedId(id)
-    setPressed(true)
-    // On narrow screens the kit sits below the machine, so bring it into view after the drop.
-    if (window.matchMedia('(max-width: 900px)').matches) {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.setTimeout(
-        () => kitRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }),
-        reduce ? 0 : 650,
-      )
-    }
-  }
+  useEffect(() => {
+    document.title = TITLES[route]
+  }, [route])
 
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className="topbar">
         <div className="topbar__inner">
-          <a className="brand" href="#top">
+          <Link className="brand" to="/" aria-label={`${profile.name}, home`}>
             <svg viewBox="0 -6 40 30" aria-hidden="true">
               <Brick x={0} y={0} w={2} h={3} c="red" />
             </svg>
             <span>{profile.name}</span>
+          </Link>
+          {/* phones: Résumé moves up beside the name so the section links fit on one row */}
+          <a className="topbar__resume" href={profile.links.resume} target="_blank" rel="noreferrer">
+            Résumé
           </a>
-          <nav aria-label="Sections">
+          <nav aria-label="Main">
             <ul className="topnav">
-              <li><a href="#experience">Experience</a></li>
-              <li><a href="#projects">Projects</a></li>
-              <li><a href="#skills">Skills</a></li>
-              <li>
-                <a href={profile.links.resume} target="_blank" rel="noreferrer">Résumé</a>
+              {NAV.map((item) => (
+                <li key={item.label}>
+                  <Link to={item.to} aria-current={item.route && item.route === route ? 'page' : undefined}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="topnav__resume">
+                <a href={profile.links.resume} target="_blank" rel="noreferrer">
+                  Résumé
+                </a>
               </li>
             </ul>
           </nav>
         </div>
       </header>
 
-      <main id="top" className="page">
-        <ProfileCard />
-        <Experience />
-
-        <Panel id="projects" label="Projects" meta={<span>Press a slot to dispense a kit</span>}>
-          <div className="projects">
-            <VendingMachine projects={projects} selectedId={selectedId} onSelect={select} />
-            <div ref={kitRef} className="projects__kit">
-              <Kit key={project.id} project={project} animate={pressed} />
-            </div>
-          </div>
-        </Panel>
-
-        <Inventory />
+      <main id="main" className="page" tabIndex={-1}>
+        {route === 'home' && <Home />}
+        {route === 'research' && <Research />}
+        {route === 'bookshelf' && <Bookshelf />}
+        {route === 'notFound' && <NotFound />}
       </main>
 
       <footer className="footer">
         <div className="footer__inner">
-          <p className="footer__name">{profile.name}</p>
+          <p className="footer__name">
+            <Link to="/">{profile.name}</Link>
+          </p>
           <p className="footer__extras">
-            <span>Accessories:</span> {profile.interests.join(' · ')}
+            <span>Accessories:</span>{' '}
+            {profile.interests.map((interest, i) => {
+              const to = interestLink(interest)
+              return (
+                <Fragment key={interest}>
+                  {i > 0 && ' · '}
+                  {to ? (
+                    <Link to={to} className="footer__interest" aria-current={routeFromTo(to) === route ? 'page' : undefined}>
+                      {interest}
+                    </Link>
+                  ) : (
+                    interest
+                  )}
+                </Fragment>
+              )
+            })}
           </p>
           <ul className="footer__links">
             <li><a href={profile.links.github} target="_blank" rel="noreferrer">GitHub</a></li>
@@ -85,6 +121,10 @@ function App() {
       </footer>
     </>
   )
+}
+
+function routeFromTo(to: string): Route | undefined {
+  return to === '/bookshelf' ? 'bookshelf' : NAV.find((n) => n.to === to)?.route
 }
 
 export default App

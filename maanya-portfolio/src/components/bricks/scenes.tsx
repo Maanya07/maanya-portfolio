@@ -4,15 +4,16 @@ import { PALETTE as C, P, SEAM, U } from './palette'
 
 /**
  * Every illustration on the site, built from Brick parts.
- * Project scenes are 12 studs x 18 plates.
+ * Project scenes are 12 studs x 18 plates; page scenes (research desk) set their own size.
  */
 export type SceneKey =
   | 'assistant'
   | 'voice'
   | 'register'
   | 'hoop'
-  | 'gameTable'
+  | 'sideTable'
   | 'satellite'
+  | 'researchDesk'
 
 interface SceneDef {
   cols: number
@@ -176,40 +177,86 @@ const SCENES: Record<SceneKey, SceneDef> = {
     ),
   },
 
-  /* GameNite: tiny game table with dice, a pawn, and a hand of cards */
-  gameTable: {
+  /* SideTable: poker table with cards, chips and a Mancala board; a side table with a monitor and coins */
+  sideTable: {
     cols: 12,
     rows: 18,
     backdrop: sky(12, 18, '#FBF0CF'),
     bricks: [
-      { x: 0, y: 17, w: 12, h: 1, c: 'red' },
-      { x: 2, y: 11, w: 1, h: 6, c: 'brown' },
-      { x: 9, y: 11, w: 1, h: 6, c: 'brown' },
-      { x: 1, y: 10, w: 10, h: 1, c: 'brown' },
-      { x: 2, y: 9, w: 8, h: 1, c: 'green', studs: false },
-      { x: 3, y: 6.5, w: 1, h: 2.5, c: 'white', studs: false },
-      { x: 4.3, y: 6.5, w: 1, h: 2.5, c: 'red', studs: false },
-      { x: 6.4, y: 6.8, w: 1, h: 2.2, c: 'blue', studs: false, round: true },
+      { x: 0, y: 17, w: 12, h: 1, c: 'tan' },
+      // poker table
+      { x: 1.5, y: 11, w: 1, h: 6, c: 'brown' },
+      { x: 6.5, y: 11, w: 1, h: 6, c: 'brown' },
+      { x: 0.5, y: 10, w: 8, h: 1, c: 'brown' },
+      { x: 1, y: 9, w: 7, h: 1, c: 'green', studs: false },
+      // Mancala board
+      { x: 1.3, y: 7.5, w: 2.9, h: 1.5, c: 'tan', studs: false },
+      // chip stacks
+      ...[8.4, 7.8, 7.2, 6.6].map((y) => ({ x: 4.5, y, w: 0.9, h: 0.6, c: 'red' as const, studs: false, round: true })),
+      ...[8.4, 7.8, 7.2].map((y) => ({ x: 5.5, y, w: 0.9, h: 0.6, c: 'blue' as const, studs: false, round: true })),
+      // side table with a monitor
+      { x: 8.6, y: 12, w: 0.6, h: 5, c: 'darkGray', studs: false },
+      { x: 11.1, y: 12, w: 0.6, h: 5, c: 'darkGray', studs: false },
+      { x: 8.3, y: 11, w: 3.5, h: 1, c: 'lightGray' },
+      { x: 9, y: 10, w: 1.8, h: 1, c: 'darkGray', studs: false },
+      { x: 9.6, y: 8.5, w: 0.6, h: 1.5, c: 'darkGray', studs: false },
+      { x: 8.4, y: 3, w: 3, h: 5.5, c: 'black', studs: false },
+      // coins earned
+      ...[10.4, 9.8, 9.2, 8.6].map((y) => ({ x: 11.05, y, w: 0.8, h: 0.6, c: 'yellow' as const, studs: false, round: true })),
     ],
     decor: (
       <g>
-        <line x1={120} y1={-6} x2={120} y2={10} stroke={C.darkGray.base} strokeWidth={1.5} />
-        <path d="M104 22 L110 10 H130 L136 22 Z" fill={C.yellow.base} stroke={SEAM} strokeWidth={1} />
-        <path d="M100 22 L80 70 H160 L140 22 Z" fill={C.yellow.light} opacity={0.25} />
-        {[[66, 58], [74, 66], [66, 66], [74, 58]].map(([cx, cy], i) => (
-          <circle key={i} cx={cx} cy={cy} r={1.6} fill={C.black.base} />
+        {/* pendant lamp over the table */}
+        <line x1={90} y1={-6} x2={90} y2={12} stroke={C.darkGray.base} strokeWidth={1.5} />
+        <path d="M76 24 L82 12 H98 L104 24 Z" fill={C.yellow.base} stroke={SEAM} strokeWidth={1} />
+        <path d="M74 24 L56 70 H124 L106 24 Z" fill={C.yellow.light} opacity={0.2} />
+
+        {/* Mancala: two stores and two rows of pits, a few seeds */}
+        <ellipse cx={32.5} cy={66} rx={3.6} ry={4} fill={C.tan.dark} />
+        <ellipse cx={77.5} cy={66} rx={3.6} ry={4} fill={C.tan.dark} />
+        {[41, 50, 59, 68].map((cx) =>
+          [63.2, 68.8].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={2.1} fill={C.tan.dark} />),
+        )}
+        {[
+          [41, 63.2, C.red.base],
+          [50, 68.8, C.blue.base],
+          [59, 63.2, C.yellow.dark],
+          [68, 68.8, C.red.base],
+          [32.5, 65, C.blue.base],
+          [77.5, 67, C.yellow.dark],
+        ].map(([cx, cy, fill]) => (
+          <circle key={`${cx}-${cy}`} cx={cx as number} cy={cy as number} r={1} fill={fill as string} />
         ))}
-        <circle cx={96} cy={62} r={1.6} fill={C.white.light} />
-        <circle cx={92} cy={58} r={1.6} fill={C.white.light} />
-        <circle cx={100} cy={66} r={1.6} fill={C.white.light} />
-        <circle cx={138} cy={50} r={6} fill={C.blue.base} stroke={SEAM} strokeWidth={1} />
-        <circle cx={136} cy={48} r={1.8} fill={C.white.light} opacity={0.4} />
-        {[-18, 0, 18].map((deg, i) => (
-          <g key={deg} transform={`rotate(${deg} 176 72)`}>
-            <rect x={169} y={50} width={14} height={20} rx={1.5} fill={C.white.light} stroke={SEAM} strokeWidth={1} />
-            <circle cx={176} cy={58} r={2.6} fill={i === 1 ? C.red.base : C.black.base} />
-          </g>
+
+        {/* chip edge marks */}
+        {[8.4, 7.8, 7.2, 6.6].map((y) => (
+          <rect key={`r${y}`} x={u(4.95) - 2} y={p(y) + 1.6} width={4} height={1.4} fill={C.white.light} opacity={0.85} />
         ))}
+        {[8.4, 7.8, 7.2].map((y) => (
+          <rect key={`b${y}`} x={u(5.95) - 2} y={p(y) + 1.6} width={4} height={1.4} fill={C.white.light} opacity={0.85} />
+        ))}
+
+        {/* two playing cards propped on the felt */}
+        <g transform="rotate(-8 140 72)">
+          <rect x={133} y={51} width={14} height={20} rx={1.5} fill={C.white.light} stroke={SEAM} strokeWidth={1} />
+          <path d="M140 64 L136.2 59.6 A2.1 2.1 0 0 1 140 57.4 A2.1 2.1 0 0 1 143.8 59.6 Z" fill={C.red.base} />
+        </g>
+        <g transform="rotate(7 152 72)">
+          <rect x={145} y={51} width={14} height={20} rx={1.5} fill={C.white.light} stroke={SEAM} strokeWidth={1} />
+          <path d="M152 56 L148.2 60.6 A2.1 2.1 0 0 0 152 62.6 A2.1 2.1 0 0 0 155.8 60.6 Z" fill={C.black.base} />
+          <path d="M152 61 L150.4 65 H153.6 Z" fill={C.black.base} />
+        </g>
+
+        {/* the monitor shows a poker table mid-hand */}
+        <rect x={172} y={28} width={52} height={36} rx={2} fill="#CFE0F2" />
+        <rect x={172} y={28} width={52} height={5} rx={1} fill={C.blue.base} />
+        <circle cx={218} cy={30.5} r={1.6} fill={C.yellow.base} />
+        <ellipse cx={198} cy={49} rx={20} ry={10} fill={C.green.base} stroke={C.green.dark} strokeWidth={1.5} />
+        {[189, 195.5, 202].map((x) => (
+          <rect key={x} x={x - 2.5} y={45} width={5} height={7} rx={0.8} fill={C.white.light} stroke={SEAM} strokeWidth={0.5} />
+        ))}
+        <circle cx={209} cy={52} r={1.8} fill={C.red.base} />
+        <path d={`M176 28 l12 0 l-9 36 l-4 0 z`} fill={C.white.light} opacity={0.25} />
       </g>
     ),
   },
@@ -253,6 +300,56 @@ const SCENES: Record<SceneKey, SceneDef> = {
         <path d="M108 50 Q100 32 118 26 Q122 42 108 50 Z" fill={C.lightGray.light} stroke={SEAM} strokeWidth={1} />
         <line x1={112} y1={40} x2={104} y2={30} stroke={C.lightGray.dark} strokeWidth={1.2} />
         <circle cx={128} cy={70} r={3} fill={C.red.base} />
+      </g>
+    ),
+  },
+
+  /* Research page: a desk with a monitor charting price against NAV, notebooks, a magnifying glass */
+  researchDesk: {
+    cols: 14,
+    rows: 13,
+    backdrop: sky(14, 13),
+    bricks: [
+      { x: 0, y: 12, w: 14, h: 1, c: 'lightGray' },
+      { x: 1, y: 8, w: 1, h: 4, c: 'brown' },
+      { x: 9.5, y: 8, w: 3, h: 4, c: 'tan' },
+      { x: 0.5, y: 7, w: 13, h: 1, c: 'brown' },
+      { x: 2.9, y: 6, w: 2.2, h: 1, c: 'darkGray', studs: false },
+      { x: 3.6, y: 5, w: 0.8, h: 1, c: 'darkGray', studs: false },
+      { x: 1, y: 0.5, w: 6, h: 4.5, c: 'black', studs: false },
+      // a manila folder and a notebook, stacked
+      { x: 7.6, y: 6.4, w: 3, h: 0.6, c: 'tan', studs: false },
+      { x: 7.9, y: 5.8, w: 2.4, h: 0.6, c: 'blue', studs: false },
+      // pencil cup
+      { x: 12, y: 5.5, w: 1, h: 1.5, c: 'red', studs: false },
+    ],
+    decor: (
+      <g>
+        {/* screen: market price dips under NAV, then the two lines meet again */}
+        <rect x={24} y={8} width={112} height={28} rx={2} fill="#CFE0F2" />
+        <path d="M30 13 V32 H130" fill="none" stroke={C.darkGray.light} strokeWidth={1} />
+        <path d="M32 19 C48 18 60 17 74 18 C90 19 104 20 128 21 L128 21 C106 23 96 30 84 30 C70 30 62 21 32 19 Z" fill={C.red.light} opacity={0.22} />
+        <path d="M32 19 C48 18 60 17 74 18 C90 19 104 20 128 21" fill="none" stroke={C.blue.base} strokeWidth={2} strokeLinecap="round" />
+        <path d="M32 19 C62 21 70 30 84 30 C96 30 106 23 128 21" fill="none" stroke={C.red.base} strokeWidth={2} strokeLinecap="round" strokeDasharray="0" />
+        <circle cx={84} cy={30} r={2} fill={C.red.base} />
+        <path d="M28 8 l12 0 l-8 28 l-4 0 z" fill={C.white.light} opacity={0.25} />
+
+        {/* notebook spine and pages edge */}
+        <rect x={u(7.9) + 3} y={p(5.8) + 1.4} width={u(2.4) - 6} height={1.4} fill={C.white.light} opacity={0.8} />
+
+        {/* magnifying glass resting against the stack */}
+        <line x1={238} y1={55} x2={225} y2={44} stroke={C.darkBrown.base} strokeWidth={4} strokeLinecap="round" />
+        <circle cx={219} cy={38} r={8} fill="#CFE0F2" fillOpacity={0.75} stroke={C.darkGray.base} strokeWidth={3} />
+        <path d="M214 35 A6 6 0 0 1 219 32" fill="none" stroke={C.white.light} strokeWidth={1.4} strokeLinecap="round" />
+
+        {/* pencils */}
+        <line x1={246} y1={44} x2={244} y2={34} stroke={C.yellow.base} strokeWidth={2.6} strokeLinecap="round" />
+        <line x1={252} y1={44} x2={255} y2={36} stroke={C.blue.base} strokeWidth={2.6} strokeLinecap="round" />
+
+        {/* drawer fronts */}
+        <line x1={u(9.5) + 3} y1={p(10)} x2={u(12.5) - 3} y2={p(10)} stroke={C.tan.dark} strokeWidth={1.2} />
+        <rect x={u(11) - 6} y={p(9) - 1} width={12} height={3} rx={1.5} fill={C.darkGray.base} />
+        <rect x={u(11) - 6} y={p(11) - 1} width={12} height={3} rx={1.5} fill={C.darkGray.base} />
       </g>
     ),
   },

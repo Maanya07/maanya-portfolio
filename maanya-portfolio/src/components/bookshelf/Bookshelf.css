@@ -1,0 +1,835 @@
+/* ---------- Toolbar: filters and the shelf / list switch ---------- */
+.shelf-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px 20px;
+  margin: 0 0 22px;
+}
+
+.shelf-tools__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.shelf-tools__count {
+  min-width: 20px;
+  margin-left: -2px;
+  padding: 1px 6px 0;
+  border-radius: 9px;
+  background: rgba(28, 40, 66, 0.1);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.brick-btn--blue .shelf-tools__count {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------- The bookcase: brown frame, tan shelves, darker back panel ---------- */
+.bookcase {
+  --wood: #8a5236;
+  --wood-hi: #a2694c;
+  --wood-lo: #683c26;
+  --plank: #dfc79a;
+  --plank-hi: #ead7b3;
+  --plank-lo: #bfa474;
+  --back: #5c3a29;
+  --focus: var(--yellow);
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* lamp and plant standing on the top plate */
+.bookcase__crown {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 28px;
+  margin-bottom: 0;
+  pointer-events: none;
+}
+
+.bookcase__lamp {
+  width: 64px;
+  height: auto;
+  display: block;
+  margin-bottom: -1px;
+}
+
+.bookcase__plant {
+  width: 46px;
+  height: auto;
+  display: block;
+  margin-bottom: -1px;
+}
+
+.bookcase__top {
+  --stud: var(--wood);
+  --stud-hi: var(--wood-hi);
+  --stud-lo: var(--wood-lo);
+  --studs-inset: 14px;
+  height: 18px;
+  margin-top: 5px;
+  border-radius: 5px 5px 0 0;
+  background: var(--wood);
+  box-shadow:
+    inset 0 1px 0 var(--wood-hi),
+    inset 0 -2px 0 var(--wood-lo),
+    0 0 0 1px var(--outline-strong);
+}
+
+/* side pillars are stacked bricks with seams, like the vending machine */
+.bookcase__body {
+  --pillar: linear-gradient(90deg, var(--wood-hi) 0 1.5px, var(--wood) 1.5px 14px, var(--wood-lo) 14px 16px);
+  --seams: repeating-linear-gradient(180deg, transparent 0 23px, rgba(40, 18, 8, 0.35) 23px 24px);
+  padding: 0 16px;
+  background:
+    var(--seams) left / 16px 100% no-repeat,
+    var(--seams) right / 16px 100% no-repeat,
+    var(--pillar) left / 16px 100% no-repeat,
+    var(--pillar) right / 16px 100% no-repeat,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.16), transparent 28px) 0 0 / 100% 100% no-repeat,
+    var(--back);
+  box-shadow: 0 0 0 1px var(--outline-strong);
+}
+
+.shelf__row {
+  list-style: none;
+  margin: 0;
+  /* room above the tallest book for it to lift */
+  padding: 26px 14px 0;
+  min-height: 178px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--wood) transparent;
+  /* soft shadow the shelf above casts on the back panel */
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 20px);
+}
+
+.shelf__slot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* the shelf board, with its label plate on the front */
+.shelf__plank {
+  position: relative;
+  height: 24px;
+  margin: 0 -2px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--plank);
+  box-shadow:
+    inset 0 2px 0 var(--plank-hi),
+    inset 0 -3px 0 var(--plank-lo),
+    0 0 0 1px var(--outline-strong),
+    0 4px 6px -2px rgba(20, 10, 4, 0.35);
+}
+
+.shelf__label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px 0;
+  border-radius: 2px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.4;
+  box-shadow: 0 0 0 1px var(--outline-strong), 0 1px 0 var(--plank-lo);
+}
+
+.shelf__label span {
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.shelf__decor {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+}
+
+.shelf__stack {
+  display: block;
+  width: 64px;
+  height: auto;
+}
+
+.bookcase__base {
+  position: relative;
+  height: 14px;
+  margin: 0 4px 8px;
+  border-radius: 0 0 4px 4px;
+  background: var(--wood);
+  box-shadow: inset 0 1px 0 var(--wood-hi), inset 0 -2px 0 var(--wood-lo), 0 0 0 1px var(--outline-strong);
+}
+
+.bookcase__base::before,
+.bookcase__base::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  width: 44px;
+  height: 7px;
+  border-radius: 0 0 3px 3px;
+  background: var(--wood-lo);
+  box-shadow: 0 0 0 1px var(--outline-strong);
+}
+
+.bookcase__base::before {
+  left: 18px;
+}
+
+.bookcase__base::after {
+  right: 18px;
+}
+
+/* empty shelf: a paper note card leaning on the back panel */
+.shelf__note {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-self: center;
+  padding-bottom: 18px;
+}
+
+.shelf__note p {
+  margin: 0;
+  max-width: 320px;
+  padding: 12px 16px 13px;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  text-align: center;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 0 0 1px var(--outline-strong), 3px 4px 0 rgba(20, 10, 4, 0.25);
+}
+
+.shelf__note strong {
+  display: block;
+  color: var(--ink);
+}
+
+/* ---------- A book spine ---------- */
+.spine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--w);
+  height: var(--h);
+  padding: 18px 0;
+  border: 0;
+  border-radius: 2px 2px 1px 1px;
+  /* matte: a thin lit edge on the left, a soft shaded edge on the right */
+  background: linear-gradient(90deg, var(--spine-hi) 0 3px, var(--spine) 3px calc(100% - 5px), var(--spine-lo) calc(100% - 5px));
+  color: var(--spine-ink);
+  font: 700 0.74rem/1.1 var(--font);
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--outline-strong),
+    2px 0 0 rgba(20, 10, 4, 0.22);
+  transition:
+    transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1),
+    box-shadow 0.18s,
+    opacity 0.2s,
+    filter 0.2s;
+}
+
+/* printed bands near the head and foot */
+.spine::before,
+.spine::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 5px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.spine::before {
+  top: 9px;
+}
+
+.spine::after {
+  bottom: 9px;
+}
+
+.spine__title {
+  writing-mode: vertical-rl;
+  max-height: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  letter-spacing: 0.01em;
+}
+
+/* favorites wear a gold stud on top */
+.spine__fav {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 12px;
+  height: 5px;
+  margin-left: -6px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, var(--yellow-hi) 0 2px, var(--yellow) 2px 9px, var(--yellow-lo) 9px);
+  box-shadow: 0 0 0 1px var(--outline-strong);
+}
+
+/* hover: the book slides forward off the shelf a little */
+.spine:hover:not(:disabled) {
+  transform: translateY(-7px);
+  box-shadow:
+    0 0 0 1px var(--outline-strong),
+    2px 0 0 rgba(20, 10, 4, 0.22),
+    0 10px 12px -6px rgba(10, 4, 0, 0.5);
+}
+
+.spine:active:not(:disabled) {
+  transform: translateY(-3px);
+  transition-duration: 0.06s;
+}
+
+/* the open book stays pulled out, outlined in yellow */
+.spine--selected,
+.spine--selected:hover:not(:disabled) {
+  transform: translateY(-14px);
+  box-shadow:
+    0 0 0 1px var(--outline-strong),
+    0 0 0 3px var(--yellow),
+    0 0 0 4px var(--outline-strong),
+    0 14px 14px -6px rgba(10, 4, 0, 0.55);
+}
+
+/* filtered out: pushed to the back of the shelf */
+.spine--away {
+  opacity: 0.32;
+  filter: saturate(0.35);
+  cursor: default;
+  transform: scale(0.97);
+}
+
+/* ---------- List view ---------- */
+.booklist {
+  display: grid;
+  gap: 18px;
+}
+
+.booklist__title {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.booklist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.booklist__item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 var(--sky-edge), inset 0 0 0 1px var(--outline);
+}
+
+.booklist__item:hover {
+  background: var(--sky-tint);
+}
+
+.booklist__item:active {
+  transform: translateY(1px);
+}
+
+.booklist__item--on,
+.booklist__item--on:hover {
+  background: var(--paper-hi);
+  box-shadow: inset 0 -3px 0 var(--blue), inset 0 0 0 2px var(--blue);
+}
+
+.booklist__swatch {
+  width: 14px;
+  height: 32px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--spine-hi) 0 2px, var(--spine) 2px 11px, var(--spine-lo) 11px);
+  box-shadow: 0 0 0 1px var(--outline-strong);
+}
+
+.booklist__text {
+  display: grid;
+  min-width: 0;
+}
+
+.booklist__name {
+  font-weight: 700;
+}
+
+.booklist__author {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.booklist__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+.booklist__fav {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.74rem;
+  box-shadow: inset 0 -2px 0 var(--yellow-lo);
+}
+
+.booklist__none {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* ---------- The reading journal: a hardcover in the book's color, open to two pages ---------- */
+.journal {
+  position: relative;
+  margin: 30px 0 14px;
+  padding: 9px;
+  border-radius: 6px;
+  background: var(--cover);
+  scroll-margin-top: 84px;
+  box-shadow:
+    inset 0 1px 0 var(--cover-hi),
+    0 0 0 1px var(--outline-strong),
+    0 4px 0 var(--cover-lo),
+    0 4px 0 1px var(--outline-strong),
+    0 16px 24px -14px var(--shadow);
+}
+
+.journal:focus {
+  outline: none;
+}
+
+.journal--animate .journal__spread {
+  animation: journal-open 0.3s ease-out both;
+}
+
+@keyframes journal-open {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.journal__spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--outline);
+}
+
+/* the gutter where the two pages meet */
+.journal__spread::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40%;
+  width: 28px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(28, 40, 66, 0.07) 40%,
+    rgba(28, 40, 66, 0.16) 50%,
+    rgba(28, 40, 66, 0.07) 60%,
+    transparent
+  );
+}
+
+.journal__page {
+  padding: 22px 28px 26px;
+  min-width: 0;
+}
+
+.journal__page--left {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+}
+
+.journal__label {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--red);
+}
+
+/* illustrated cover: the spine color with a row of studs */
+.journal__cover {
+  position: relative;
+  width: 128px;
+  aspect-ratio: 2 / 3;
+  margin: 6px 0 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px 11px 13px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--cv-hi) 0 4px, var(--cv) 4px calc(100% - 5px), var(--cv-lo) calc(100% - 5px));
+  color: var(--cv-ink);
+  box-shadow:
+    0 0 0 1px var(--outline-strong),
+    4px 4px 0 rgba(28, 40, 66, 0.14);
+}
+
+.journal__cover::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.32) 0 4.5px, transparent 5px) 0 0 / 20px 14px repeat-x;
+}
+
+.journal__cover--img {
+  display: block;
+  object-fit: cover;
+  padding: 0;
+  background: var(--paper-lo);
+}
+
+.journal__cover-title {
+  font-size: 0.92rem;
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.journal__cover-author {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.journal__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.journal__author {
+  margin: 3px 0 10px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* rating: five studs */
+.rating {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rating__stud {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper-hi);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+
+.rating__stud--on {
+  background: radial-gradient(circle at 38% 34%, var(--yellow-hi) 0 3px, var(--yellow) 3.5px);
+  box-shadow: inset 0 -2px 0 var(--yellow-lo), 0 0 0 1px var(--outline-strong);
+}
+
+.rating__text {
+  margin-left: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.journal__fav {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 2px 8px 1px;
+  border-radius: 3px;
+  background: var(--yellow);
+  font-size: 0.78rem;
+  font-weight: 750;
+  box-shadow: inset 0 1px 0 var(--yellow-hi), inset 0 -2px 0 var(--yellow-lo), 0 0 0 1px var(--outline-strong);
+}
+
+.journal__facts {
+  margin: 0 0 14px;
+  border-top: 1.5px solid var(--line-strong);
+}
+
+.journal__facts div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.journal__facts dt {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.journal__facts dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.journal__tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.journal__tags li {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--sky-tint);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--sky-edge);
+}
+
+/* right page: the writing */
+.journal__section + .journal__section {
+  margin-top: 20px;
+}
+
+.journal__heading {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.journal__page--right p {
+  margin: 0 0 11px;
+  max-width: 68ch;
+  line-height: 1.65;
+}
+
+.journal__quote {
+  margin: 0;
+  padding: 4px 0 1px 14px;
+  box-shadow: inset 4px 0 0 var(--yellow);
+}
+
+.journal__quote p {
+  font-size: 1.04rem;
+  font-weight: 550;
+}
+
+.journal__moments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.journal__moments li {
+  position: relative;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+
+.journal__moments li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 9px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--red);
+  box-shadow: inset 0 -2px 0 var(--red-lo), 0 0 0 1px var(--outline);
+}
+
+/* nothing written yet: the note sits on a few ruled journal lines */
+.journal__page--right .journal__empty {
+  margin: 0;
+  max-width: none;
+  min-height: 196px;
+  padding-top: 2px;
+  color: var(--ink-soft);
+  font-style: italic;
+  line-height: 28px;
+  background: repeating-linear-gradient(180deg, transparent 0 27px, var(--line) 27px 28px);
+}
+
+.journal__spoiler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #fbf0cf;
+  box-shadow: inset 0 0 0 1.5px var(--yellow-lo);
+}
+
+.journal__page--right .journal__spoiler p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.journal__page--right .journal__blur {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 3px;
+  border: 1.5px dashed var(--line-strong);
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+/* a red ribbon bookmark hanging out of the bottom */
+.journal__ribbon {
+  position: absolute;
+  right: 18%;
+  bottom: -18px;
+  width: 14px;
+  height: 26px;
+  background: linear-gradient(90deg, var(--red-hi) 0 2px, var(--red) 2px 11px, var(--red-lo) 11px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+
+@media (max-width: 760px) {
+  .journal__spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journal__spread::before {
+    display: none;
+  }
+
+  .journal__page--left {
+    position: static;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .journal__page--left > * {
+    grid-column: 2;
+  }
+
+  .journal__page--left > .journal__label {
+    grid-column: 1 / -1;
+  }
+
+  .journal__page--left > .journal__cover {
+    grid-column: 1;
+    grid-row: 2 / span 6;
+    width: 96px;
+    margin-top: 0;
+  }
+
+  .journal__page--left > .journal__facts,
+  .journal__page--left > .journal__tags {
+    grid-column: 1 / -1;
+  }
+
+  .journal__page {
+    padding: 18px 18px 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .bookcase__crown {
+    padding: 0 16px;
+  }
+
+  .bookcase__lamp {
+    width: 52px;
+  }
+
+  .bookcase__plant {
+    width: 38px;
+  }
+
+  .bookcase__body {
+    padding: 0 12px;
+    --pillar: linear-gradient(90deg, var(--wood-hi) 0 1.5px, var(--wood) 1.5px 10px, var(--wood-lo) 10px 12px);
+    background:
+      var(--seams) left / 12px 100% no-repeat,
+      var(--seams) right / 12px 100% no-repeat,
+      var(--pillar) left / 12px 100% no-repeat,
+      var(--pillar) right / 12px 100% no-repeat,
+      var(--back);
+  }
+
+  .shelf__row {
+    padding-inline: 8px;
+  }
+
+  .shelf-tools__group {
+    gap: 2px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine,
+  .journal--animate .journal__spread {
+    transition: none;
+    animation: none;
+  }
+}

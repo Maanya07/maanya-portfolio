@@ -16,7 +16,7 @@ export type MinifigSlot = 'held' | 'torso' | 'raised' | 'head'
 
 const INK = '#222833'
 
-/** Placeholder minifigure portrait: slight head tilt and a little wave. Colors come from src/data/profile.ts. */
+/** Minifigure portrait: slight head tilt and a little wave. Colors come from src/data/profile.ts. */
 export function Minifig({ hair, torso, legs, label, className, accessories = {} }: MinifigProps) {
   const id = useId()
   const skin = PALETTE.yellow

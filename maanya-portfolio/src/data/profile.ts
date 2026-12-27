@@ -1,8 +1,6 @@
 // Personal details, experience, and skills. Source of truth: résumé (October 2026).
-//
-// MISSING / TO CONFIRM
-// - minifig: hair/torso/leg colors are placeholders, not based on how you look.
-// - Phone number is intentionally left off the site (it is still inside the résumé PDF).
+// The phone number is intentionally left off the site (it is still inside the résumé PDF).
+// Open items live in CONTENT_TODO.md (a private checklist that is not tracked by Git).
 
 import type { BrickColor } from '../components/bricks/palette'
 import type { PieceKey } from '../components/station/pieces'
@@ -39,9 +37,11 @@ export const profile = {
     linkedinLabel: 'in/maanya-jagannathan',
     email: 'jagannathan.maa@northeastern.edu',
   },
-  // MISSING: placeholder colors. Pick ones that feel like you.
+  // Minifigure colors (any brick color from components/bricks/palette.ts)
   minifig: { hair: 'darkBrown', torso: 'red', legs: 'blue' } satisfies Record<string, BrickColor>,
   interests: ['Chess', 'Piano', 'Reading', 'Pilates'],
+  /** Interests that open a page of their own */
+  interestLinks: { Reading: '/bookshelf' } as Record<string, string>,
 }
 
 export const experience: Role[] = [

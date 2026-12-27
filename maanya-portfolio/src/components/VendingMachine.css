@@ -178,13 +178,6 @@
   line-height: 1.2;
 }
 
-.vm-slot__status {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 550;
-  color: var(--ink-soft);
-}
-
 /* side panel: display, coin slot, speaker grille */
 .vm__panel {
   display: flex;
@@ -337,5 +330,24 @@
   .vm__kitbox.is-dropping,
   .kit--animate {
     animation: none;
+  }
+}
+
+/* the whole slot gives a little when pressed, not only its key */
+.vm-slot {
+  transition: background-color 0.15s, transform 0.08s;
+}
+
+.vm-slot:active {
+  transform: translateY(1px);
+}
+
+.vm-slot:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-slot:active {
+    transform: none;
   }
 }

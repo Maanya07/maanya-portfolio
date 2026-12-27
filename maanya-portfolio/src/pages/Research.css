@@ -1,0 +1,538 @@
+/* ---------- Research desk: scene + filing tray ---------- */
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+  margin-bottom: 34px;
+}
+
+/* the desk scene sits in a light blue display frame, like the assembly platform */
+.lab__desk {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px 10px 0;
+  border-radius: 5px;
+  background: var(--sky-tint);
+  box-shadow:
+    inset 0 0 0 1px var(--sky-edge),
+    0 3px 0 var(--sky-edge);
+  overflow: hidden;
+}
+
+.lab__desk svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* filing tray: molded golden yellow, same material as the parts tray */
+.filing {
+  --focus: var(--blue-lo);
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--yellow);
+  box-shadow:
+    inset 0 1px 0 var(--yellow-hi),
+    inset 0 -2px 0 var(--yellow-lo),
+    0 0 0 1px var(--outline-strong),
+    0 3px 0 var(--yellow-lo),
+    0 3px 0 1px var(--outline-strong),
+    0 10px 16px -10px var(--shadow);
+}
+
+.filing__label {
+  margin: 2px 4px 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.filing__empty {
+  margin: 0;
+  padding: 16px;
+  border-radius: 5px;
+  background: #e2b641;
+  color: var(--ink-soft);
+  font-weight: 600;
+  box-shadow: inset 0 3px 5px rgba(110, 76, 0, 0.28);
+}
+
+.filing__folders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  flex: 1;
+  align-content: start;
+  /* recessed compartment */
+  padding: 14px 10px 10px;
+  border-radius: 5px;
+  background: #e2b641;
+  box-shadow:
+    inset 0 3px 5px rgba(110, 76, 0, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* one folder: a colored tab on a manila body */
+.folder {
+  position: relative;
+  width: 100%;
+  display: block;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.folder__tab {
+  position: absolute;
+  left: 10px;
+  top: -19px;
+  padding: 3px 10px 8px;
+  border-radius: 4px 4px 0 0;
+  background: var(--tab);
+  color: var(--tab-ink);
+  font-size: 0.74rem;
+  font-weight: 750;
+  box-shadow:
+    inset 0 1px 0 var(--tab-hi),
+    0 0 0 1px var(--outline-strong);
+}
+
+.folder__body {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 11px 12px 12px;
+  border-radius: 2px 5px 5px 5px;
+  background: #dfc79a;
+  box-shadow:
+    inset 0 1px 0 #ead7b3,
+    0 0 0 1px var(--outline-strong),
+    0 3px 0 #bfa474,
+    0 3px 0 1px var(--outline-strong);
+  transition: box-shadow 0.15s, background-color 0.15s;
+}
+
+.folder__title {
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.folder__meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #5b4a2c;
+}
+
+.folder__hint {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.folder:hover {
+  transform: translateY(-2px);
+}
+
+.folder:hover .folder__body {
+  background: #e6d0a6;
+}
+
+.folder:active {
+  transform: translateY(1px);
+}
+
+.folder:active .folder__body {
+  box-shadow:
+    inset 0 1px 0 #ead7b3,
+    0 0 0 1px var(--outline-strong),
+    0 1px 0 #bfa474,
+    0 1px 0 1px var(--outline-strong);
+}
+
+/* the open folder: a white sheet peeks out of the top */
+.folder--open .folder__body::before {
+  content: '';
+  position: absolute;
+  left: 72px;
+  right: 14px;
+  top: -6px;
+  height: 8px;
+  border-radius: 2px 2px 0 0;
+  background: var(--paper-hi);
+  box-shadow: 0 0 0 1px var(--outline);
+}
+
+.folder--open .folder__body,
+.folder--open:hover .folder__body {
+  background: #ead7b3;
+  box-shadow:
+    inset 0 0 0 2px var(--blue),
+    0 0 0 1px var(--outline-strong),
+    0 3px 0 #bfa474,
+    0 3px 0 1px var(--outline-strong);
+}
+
+/* ---------- The open research file ---------- */
+.rfile {
+  --focus: var(--blue-lo);
+  scroll-margin-top: 84px;
+}
+
+.rfile--animate .rfile__sheet {
+  animation: rfile-out 0.32s ease-out both;
+}
+
+@keyframes rfile-out {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* manila folder behind the sheet */
+.rfile__folder {
+  position: relative;
+  margin-top: 18px;
+  padding: 12px 12px 14px;
+  border-radius: 3px 6px 6px 6px;
+  background: #dfc79a;
+  box-shadow:
+    inset 0 1px 0 #ead7b3,
+    0 0 0 1px var(--outline-strong),
+    0 4px 0 #bfa474,
+    0 4px 0 1px var(--outline-strong),
+    0 14px 20px -12px var(--shadow);
+}
+
+.rfile__tab {
+  position: absolute;
+  left: 0;
+  top: -18px;
+  padding: 2px 14px 6px;
+  border-radius: 5px 5px 0 0;
+  background: var(--tab);
+  color: var(--tab-ink);
+  font-size: 0.78rem;
+  font-weight: 750;
+  box-shadow:
+    inset 0 1px 0 var(--tab-hi),
+    0 0 0 1px var(--outline-strong);
+}
+
+/* paper sheet, like a booklet page */
+.rfile__sheet {
+  position: relative;
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--outline),
+    3px 3px 0 var(--paper-hi),
+    3px 3px 0 1px var(--outline);
+}
+
+.rfile__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: start;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid var(--blue);
+}
+
+.rfile__kicker {
+  margin: 0 0 2px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--red);
+}
+
+.rfile__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.rfile__subtitle {
+  margin: 6px 0 0;
+  max-width: 60ch;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* status stamp: a small golden tile */
+.rfile__stamp {
+  margin: 4px 0 0;
+  padding: 6px 12px 7px;
+  border-radius: 3px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 var(--yellow-hi),
+    0 0 0 1px var(--outline-strong),
+    0 3px 0 var(--yellow-lo),
+    0 3px 0 1px var(--outline-strong);
+}
+
+/* research materials: the repository and documents as brick buttons, like the profile's link bar */
+.rfile__materials {
+  margin: 0 0 24px;
+}
+
+.rfile__materials ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rfile__materials li {
+  display: flex;
+}
+
+.rfile__materials .brick-btn {
+  width: 100%;
+}
+
+.rfile__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.rfile__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rfile__main p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+
+.rfile__label {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.rfile__block + .rfile__block,
+.rfile__question + .rfile__block {
+  margin-top: 20px;
+}
+
+/* the research question, on a light blue card with a blue edge */
+.rfile__question {
+  padding: 14px 16px 6px 18px;
+  border-radius: 4px;
+  background: var(--sky-tint);
+  box-shadow:
+    inset 4px 0 0 var(--blue),
+    inset 0 0 0 1px var(--sky-edge);
+}
+
+.rfile__question p {
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rfile__side {
+  display: grid;
+  gap: 16px;
+}
+
+.rfile__facts {
+  margin: 0;
+  border-top: 1.5px solid var(--line-strong);
+}
+
+.rfile__facts div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rfile__facts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.rfile__facts dt::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--yellow);
+  box-shadow: inset 0 -2px 0 var(--yellow-lo), 0 0 0 1px var(--outline);
+}
+
+.rfile__facts dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.rfile__people,
+.rfile__list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.92rem;
+}
+
+.rfile__people span {
+  color: var(--ink-soft);
+}
+
+.rfile__docs {
+  display: grid;
+  gap: 10px;
+}
+
+/* small label under a section title, e.g. "not forecasts" */
+.rfile__main .rfile__note {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: var(--sky-tint);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.6;
+  box-shadow: inset 0 0 0 1px var(--sky-edge);
+}
+
+/* bullets are 1x1 plates, as in the instruction booklets */
+.rfile__bullets {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.rfile__bullets li {
+  position: relative;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+
+.rfile__bullets li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 9px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--blue);
+  box-shadow: inset 0 -2px 0 var(--blue-lo), 0 0 0 1px var(--outline);
+}
+
+/* my own part of the study: red stamp and red plates, like a booklet's contributions page */
+.rfile__mine .rfile__bullets li::before {
+  background: var(--red);
+  box-shadow: inset 0 -2px 0 var(--red-lo), 0 0 0 1px var(--outline);
+}
+
+/* side column card for my contributions */
+.rfile__mine {
+  padding: 12px 14px 14px;
+  border-radius: 6px;
+  background: var(--paper-hi);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 2px 0 var(--line);
+  font-size: 0.92rem;
+}
+
+.rfile__mine p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.rfile__mine .rfile__stamp-mine {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 8px 1px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: inset 0 1px 0 var(--red-hi), inset 0 -2px 0 var(--red-lo), 0 0 0 1px var(--outline-strong);
+}
+
+@media (max-width: 1000px) {
+  .rfile__materials ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rfile__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .rfile__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rfile__stamp {
+    justify-self: start;
+  }
+
+  .rfile__materials ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rfile__folder {
+    padding: 8px 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rfile--animate .rfile__sheet {
+    animation: none;
+  }
+
+  .folder,
+  .folder:hover {
+    transition: none;
+    transform: none;
+  }
+}
