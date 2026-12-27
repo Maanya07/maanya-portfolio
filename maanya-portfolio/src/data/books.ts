@@ -78,4 +78,12 @@ export const books: Book[] = [
     genre: 'Novella',
     spine: { color: 'yellow', height: 'short', thickness: 'thin' },
   },
+  {
+    id: 'yellowface',
+    title: 'Yellowface',
+    author: 'R. F. Kuang',
+    status: 'finished',
+    genre: 'Satirical fiction',
+    spine: { color: 'yellow', height: 'tall', thickness: 'medium' },
+  },
 ]
