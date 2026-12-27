@@ -83,7 +83,7 @@ Open `src/data/research.ts`, copy the existing object in the `research` list and
 
 - **Required:** `id`, `title`, `authors`, `affiliation` (one line) and `status`. The status is shown once, on the stamp, e.g. `'Manuscript in preparation'`.
 - **Header:** the title, `subtitle`, then an author line and the affiliation, like a paper.
-  - `authors`: a list of `{ name, role?, profileUrl? }` in byline order, e.g. `[{ name: 'Maanya Jagannathan' }, { name: 'Om Patel' }]`. Every name is set in the same size and weight; with a `profileUrl` the name becomes a link. Add a co-author's profile link only if they share one.
+  - `authors`: a list of `{ name, role?, profileUrl? }` in byline order, e.g. `[{ name: 'Om Patel' }, { name: 'Maanya Jagannathan' }]`. Every name is set in the same size and weight; with a `profileUrl` the name becomes a link. Add a co-author's profile link only if they share one.
   - Two or more authors also label the file "Collaborative research".
 - **Voice:** write the shared work (`question`, `sections`) as "we", and only `contributions` as "I".
 - **Main column:**

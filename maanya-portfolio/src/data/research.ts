@@ -74,11 +74,11 @@ export const research: ResearchProject[] = [
   {
     // Source: github.com/Maanya07/Quant-Research (spec.md signed 2026-11-30, docs/results.md,
     // docs/data_checks.md). Contributions: commit history and spec.md section 15 task owners.
-    // Authors: both are listed in spec.md.
+    // Authors: in the order spec.md lists them.
     id: 'bond-etf-discounts',
     title: 'Understanding Bond ETF Discounts',
     subtitle: 'How the gap between a bond ETF’s price and the value of its holdings closes',
-    authors: [{ name: 'Maanya Jagannathan' }, { name: 'Om Patel' }],
+    authors: [{ name: 'Om Patel' }, { name: 'Maanya Jagannathan' }],
     affiliation: 'Disrupt Quantitative Research Team · Northeastern University',
     timeline: 'Fall 2026',
     status: 'Manuscript in preparation',
