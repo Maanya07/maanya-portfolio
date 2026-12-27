@@ -61,4 +61,21 @@ export interface Book {
   spoilers?: true | SpoilerSection[]
 }
 
-export const books: Book[] = []
+export const books: Book[] = [
+  {
+    id: 'tuesdays-with-morrie',
+    title: 'Tuesdays with Morrie',
+    author: 'Mitch Albom',
+    status: 'reading',
+    genre: 'Memoir',
+    spine: { color: 'red', height: 'medium', thickness: 'medium' },
+  },
+  {
+    id: 'of-mice-and-men',
+    title: 'Of Mice and Men',
+    author: 'John Steinbeck',
+    status: 'finished',
+    genre: 'Novella',
+    spine: { color: 'yellow', height: 'short', thickness: 'thin' },
+  },
+]
