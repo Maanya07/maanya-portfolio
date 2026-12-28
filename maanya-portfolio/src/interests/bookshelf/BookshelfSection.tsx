@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react'
-import { books as realBooks, type Book } from '../data/books'
-import { sampleBooks } from '../data/books.sample'
-import { Panel } from '../components/Panel'
-import { Bookcase } from '../components/bookshelf/Bookcase'
-import { SHELVES, STATUS_LABEL, bookLabel, spineVars } from '../components/bookshelf/spine'
-import { Journal } from '../components/bookshelf/Journal'
-import { setQueryParam, useQueryParam } from '../router'
-import '../components/bookshelf/Bookshelf.css'
+import { books as realBooks, type Book } from '../../data/books'
+import { manySampleBooks, sampleBooks } from '../../data/books.sample'
+import { setQueryParam, useQueryParam } from '../../router'
+import { Bookcase } from './Bookcase'
+import { Journal } from './Journal'
+import { SHELVES, STATUS_LABEL, bookLabel, spineVars } from './spine'
+import './Bookshelf.css'
 
 type Filter = 'all' | 'reading' | 'finished' | 'favorites' | 'want'
 
@@ -20,12 +19,13 @@ const FILTERS: { id: Filter; label: string; test: (b: Book) => boolean }[] = [
 
 /**
  * Books come from src/data/books.ts only. For testing the shelf in `npm run dev` you can
- * opt in to the fixtures in books.sample.ts with ?samples=1; they never show otherwise,
+ * opt in to the fixtures in books.sample.ts with ?samples=1 (or ?samples=30); they never show otherwise,
  * and the production build drops them entirely (import.meta.env.DEV is false there).
  */
 function useBooks(): Book[] {
   const param = useQueryParam('samples')
   if (import.meta.env.DEV && param === '1') return sampleBooks
+  if (import.meta.env.DEV && param === '30') return manySampleBooks
   return realBooks
 }
 
@@ -33,7 +33,8 @@ function defaultBook(list: Book[]) {
   return list.find((b) => b.status === 'reading') ?? list.find((b) => b.status === 'finished') ?? list[0] ?? null
 }
 
-export function Bookshelf() {
+/** My Bookshelf: the bookcase (or a plain list) beside the reading journal for the chosen book. */
+export function BookshelfSection() {
   const list = useBooks()
   const bookParam = useQueryParam('book')
   const [filter, setFilter] = useState<Filter>('all')
@@ -42,13 +43,18 @@ export function Bookshelf() {
   const [picks, setPicks] = useState(0)
   const journalRef = useRef<HTMLElement>(null)
 
-  const selected = list.find((b) => b.id === bookParam) ?? defaultBook(list)
   const test = FILTERS.find((f) => f.id === filter)!.test
+  const shown = list.filter(test)
+  // The chosen book, if it's on the shelf right now; otherwise the one I'm reading (or the first).
+  const selected = shown.find((b) => b.id === bookParam) ?? defaultBook(shown)
+  // Only filters that would show something; none at all while every book is in one group.
+  const filters = FILTERS.filter((f) => f.id === 'all' || list.some(f.test))
+  const showFilters = filters.length > 2
 
   function select(id: string) {
     setPicks((n) => n + 1)
     setQueryParam('book', id)
-    // Bring the journal into view if it's below the fold.
+    // On narrow screens the journal sits below the shelf: bring it into view if it's below the fold.
     const el = journalRef.current
     if (el) {
       const r = el.getBoundingClientRect()
@@ -59,84 +65,100 @@ export function Bookshelf() {
     }
   }
 
+  function changeFilter(next: Filter) {
+    if (next === filter) return
+    setFilter(next)
+    const nextShown = list.filter(FILTERS.find((f) => f.id === next)!.test)
+    // Keep the open book if it's still on the shelf; otherwise open the first match.
+    if (selected && !nextShown.some((b) => b.id === selected.id)) {
+      const first = defaultBook(nextShown)
+      setPicks((n) => n + 1)
+      setQueryParam('book', first?.id ?? null)
+    }
+  }
+
   const count = list.length
 
   return (
-    <Panel
-      id="bookshelf"
-      label="Bookshelf"
-      meta={<span>Reading journal{count > 0 && ` · ${count} ${count === 1 ? 'book' : 'books'}`}</span>}
-    >
-      <p className="lede">
-        What I’m reading, what I’ve finished and what’s next.
-        {count > 0 && ' Pull a book off the shelf to open my notes on it.'}
-      </p>
-
+    <>
       {count > 0 && (
-        <div className="shelf-tools">
-          <div className="shelf-tools__group" role="group" aria-label="Show books">
-            {FILTERS.map((f) => {
-              const n = list.filter(f.test).length
-              return (
+        <>
+          {/* a quiet switch in the corner of the section: the shelf is the main view, the list the accessible alternative */}
+          <div className="view-switch" role="group" aria-label="Layout">
+            {(['shelf', 'list'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                className={`view-switch__btn${view === v ? ' view-switch__btn--on' : ''}`}
+                aria-pressed={view === v}
+                title={v === 'shelf' ? 'Shelf view' : 'List view'}
+                onClick={() => setView(v)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  {v === 'shelf' ? (
+                    <path d="M2.5 2.5v9M6 4v7.5M9.5 2.5v9M13 5.5l-1.6 6M1.5 13.5h13" />
+                  ) : (
+                    <path d="M2 4h12M2 8h12M2 12h12" />
+                  )}
+                </svg>
+                <span className="visually-hidden">{v === 'shelf' ? 'Shelf view' : 'List view'}</span>
+              </button>
+            ))}
+          </div>
+          {showFilters && (
+            <div className="shelf-tools" role="group" aria-label="Show books">
+              {filters.map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   className={`brick-btn brick-btn--sm ${filter === f.id ? 'brick-btn--blue' : 'brick-btn--paper'}`}
                   aria-pressed={filter === f.id}
-                  onClick={() => setFilter(f.id)}
+                  onClick={() => changeFilter(f.id)}
                 >
                   {f.label}
-                  {f.id !== 'all' && <span className="shelf-tools__count">{n}</span>}
                 </button>
-              )
-            })}
-          </div>
-          <div className="shelf-tools__group" role="group" aria-label="Layout">
-            {(['shelf', 'list'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={`brick-btn brick-btn--sm ${view === v ? 'brick-btn--blue' : 'brick-btn--paper'}`}
-                aria-pressed={view === v}
-                onClick={() => setView(v)}
-              >
-                {v === 'shelf' ? 'Shelf view' : 'List view'}
-              </button>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="reading-nook">
+        <div className="reading-nook__shelf">
+          {view === 'shelf' || count === 0 ? (
+            <Bookcase books={shown} selectedId={selected?.id ?? null} onSelect={select} />
+          ) : (
+            <BookList books={shown} selectedId={selected?.id ?? null} onSelect={select} />
+          )}
         </div>
-      )}
-
-      {view === 'shelf' || count === 0 ? (
-        <Bookcase books={list} selectedId={selected?.id ?? null} isShown={test} onSelect={select} />
-      ) : (
-        <BookList books={list} selectedId={selected?.id ?? null} isShown={test} onSelect={select} />
-      )}
-
-      {selected && <Journal ref={journalRef} key={selected.id} book={selected} animate={picks > 0} />}
-    </Panel>
+        {selected && (
+          <div className="reading-nook__journal">
+            <Journal ref={journalRef} key={selected.id} book={selected} animate={picks > 0} />
+          </div>
+        )}
+      </div>
+    </>
   )
 }
 
 interface BookListProps {
   books: Book[]
   selectedId: string | null
-  isShown: (b: Book) => boolean
   onSelect: (id: string) => void
 }
 
 /** Plain list alternative to the shelf, grouped the same way. */
-function BookList({ books, selectedId, isShown, onSelect }: BookListProps) {
+function BookList({ books, selectedId, onSelect }: BookListProps) {
   return (
     <div className="booklist">
       {SHELVES.map((shelf) => {
-        const items = books.filter((b) => b.status === shelf.status && isShown(b))
+        const items = books.filter((b) => b.status === shelf.status)
         if (items.length === 0) return null
         return (
           <section key={shelf.status} className="booklist__group" aria-labelledby={`list-${shelf.status}`}>
-            <h3 id={`list-${shelf.status}`} className="booklist__title">
+            <h4 id={`list-${shelf.status}`} className="booklist__title">
               {shelf.label}
-            </h3>
+            </h4>
             <ul>
               {items.map((b) => (
                 <li key={b.id}>
@@ -164,7 +186,6 @@ function BookList({ books, selectedId, isShown, onSelect }: BookListProps) {
           </section>
         )
       })}
-      {books.filter(isShown).length === 0 && <p className="booklist__none">No books match this filter yet.</p>}
     </div>
   )
 }

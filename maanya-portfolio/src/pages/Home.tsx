@@ -36,7 +36,7 @@ export function Home() {
       <ProfileCard />
       <Experience />
 
-      <Panel id="projects" label="Projects" meta={<span>Press a slot to dispense a kit</span>}>
+      <Panel id="projects" label="Projects">
         <div className="projects">
           <VendingMachine projects={projects} selectedId={selectedId} onSelect={select} />
           <div ref={kitRef} className="projects__kit">

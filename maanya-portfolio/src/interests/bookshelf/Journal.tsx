@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import type { Book, SpoilerSection } from '../../data/books'
-import { PALETTE } from '../bricks/palette'
-import { STATUS_LABEL, spineColor } from './spine'
+import { PALETTE } from '../../components/bricks/palette'
+import { STATUS_LABEL, spineColor, spineDesign, spineVars } from './spine'
 
 interface JournalProps {
   book: Book
@@ -29,18 +29,13 @@ function Rating({ value }: { value: number }) {
   )
 }
 
-/** Illustrated stand-in when a book has no cover image: the spine color, its title, a row of studs. */
+/** Illustrated stand-in when a book has no cover image: the spine's colors, lettering and detail, and a row of studs. */
 function Cover({ book }: { book: Book }) {
-  const c = PALETTE[spineColor(book)]
   if (book.cover) {
     return <img className="journal__cover journal__cover--img" src={book.cover} alt={`Cover of ${book.title}`} />
   }
   return (
-    <div
-      className="journal__cover"
-      style={{ '--cv': c.base, '--cv-hi': c.light, '--cv-lo': c.dark, '--cv-ink': c.ink } as CSSProperties}
-      aria-hidden="true"
-    >
+    <div className={`journal__cover ${spineDesign(book, 'journal__cover')}`} style={spineVars(book)} aria-hidden="true">
       <span className="journal__cover-title">{book.title}</span>
       <span className="journal__cover-author">{book.author}</span>
     </div>
@@ -76,6 +71,13 @@ export function Journal({ book, animate, ref }: JournalProps) {
       ),
     })
   }
+  if (book.questioned) {
+    sections.push({
+      id: 'questioned',
+      title: 'What I questioned',
+      body: paragraphs(book.questioned).map((p, i) => <p key={i}>{p}</p>),
+    })
+  }
   if (book.favoriteMoments?.length) {
     sections.push({
       id: 'favoriteMoments',
@@ -97,23 +99,19 @@ export function Journal({ book, animate, ref }: JournalProps) {
 
   const facts = [
     { label: 'Status', value: STATUS_LABEL[book.status] },
-    { label: 'Genre', value: book.genre },
+    { label: book.genres && book.genres.length > 1 ? 'Genres' : 'Genre', value: book.genres?.join(', ') },
     { label: 'Started', value: book.started },
     { label: 'Finished', value: book.finished },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value))
 
-  const emptyNote =
-    book.status === 'want'
-      ? 'On the to-read shelf. No review yet.'
-      : book.status === 'reading'
-        ? 'Still reading. Notes to come.'
-        : 'Review not written yet.'
+  // No notes yet: the journal opens to a single page with the book's details.
+  const single = sections.length === 0
 
   return (
     <article
       ref={ref}
       id="journal"
-      className={`journal${animate ? ' journal--animate' : ''}`}
+      className={`journal${single ? ' journal--single' : ''}${animate ? ' journal--animate' : ''}`}
       style={{ '--cover': c.base, '--cover-lo': c.dark, '--cover-hi': c.light } as CSSProperties}
       aria-labelledby="journal-title"
       tabIndex={-1}
@@ -122,9 +120,9 @@ export function Journal({ book, animate, ref }: JournalProps) {
         <div className="journal__page journal__page--left">
           <p className="journal__label">Reading journal</p>
           <Cover book={book} />
-          <h3 id="journal-title" className="journal__title">
+          <h4 id="journal-title" className="journal__title">
             {book.title}
-          </h3>
+          </h4>
           <p className="journal__author">{book.author}</p>
           {book.rating && <Rating value={book.rating} />}
           {book.favorite && <p className="journal__fav">Favorite</p>}
@@ -147,9 +145,8 @@ export function Journal({ book, animate, ref }: JournalProps) {
           ) : null}
         </div>
 
+        {!single && (
         <div className="journal__page journal__page--right">
-          {sections.length === 0 && <p className="journal__empty">{emptyNote}</p>}
-
           {anyHidden && (
             <div className="journal__spoiler" role="note">
               <p>
@@ -164,19 +161,20 @@ export function Journal({ book, animate, ref }: JournalProps) {
           {sections.map((s) =>
             s.id !== 'recommend' && hidden(s.id) ? (
               <section key={s.id} className="journal__section journal__section--hidden" aria-label={`${s.title} (hidden: spoilers)`}>
-                <h4 className="journal__heading">{s.title}</h4>
+                <h5 className="journal__heading">{s.title}</h5>
                 <p className="journal__blur" aria-hidden="true">
                   Hidden until you choose to show spoilers.
                 </p>
               </section>
             ) : (
               <section key={s.id} className="journal__section">
-                <h4 className="journal__heading">{s.title}</h4>
+                <h5 className="journal__heading">{s.title}</h5>
                 {s.body}
               </section>
             ),
           )}
         </div>
+        )}
       </div>
       <span className="journal__ribbon" aria-hidden="true" />
     </article>

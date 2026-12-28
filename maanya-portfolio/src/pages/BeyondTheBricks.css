@@ -1,0 +1,50 @@
+/* ---------- Beyond the Bricks: one section per interest ---------- */
+.interest {
+  position: relative;
+}
+
+.interest + .interest {
+  margin-top: 36px;
+  padding-top: 30px;
+  border-top: 2px dashed var(--line);
+}
+
+.interest__head {
+  margin: 0 0 16px;
+}
+
+/* the section title, led by a small brick in the interest's color */
+.interest__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.4rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+/* a section with the shelf / list switch keeps its title clear of that corner */
+.interest:has(.view-switch) .interest__title {
+  min-height: 32px;
+  padding-right: 76px;
+}
+
+.interest__brick {
+  flex: none;
+  width: 24px;
+  height: auto;
+  display: block;
+}
+
+.interest__intro {
+  margin: 4px 0 0 34px;
+  max-width: 62ch;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .interest__intro {
+    margin-left: 0;
+  }
+}

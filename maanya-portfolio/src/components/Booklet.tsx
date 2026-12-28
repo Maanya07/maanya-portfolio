@@ -39,7 +39,6 @@ export const Booklet = forwardRef<HTMLElement, BookletProps>(function Booklet(
     <section ref={ref} className="booklet" aria-label={`${title} instruction booklet`} tabIndex={-1}>
       <header className="booklet__bar">
         <span className="booklet__label">Instruction booklet</span>
-        <span className="booklet__title">{title}</span>
       </header>
 
       <div className={`booklet__page${mine ? ' booklet__page--mine' : ''}`} aria-live="polite" aria-labelledby={headingId}>

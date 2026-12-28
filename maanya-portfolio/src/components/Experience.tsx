@@ -82,10 +82,8 @@ export function Experience() {
     : `Minifigure of ${profile.name} with no accessories`
 
   return (
-    <Panel id="experience" label="Experience" meta={<span>Minifigure station · {experience.length} parts</span>}>
-      <p className="station__intro">
-        Each role comes with an accessory. Pick a role to read about it, and use Add to put its piece on the figure.
-      </p>
+    <Panel id="experience" label="Experience">
+      <p className="station__intro">Pick a role to read about it, and use Add to put its accessory on the figure.</p>
 
       <div className="station">
         <div className="tray">
@@ -115,7 +113,6 @@ export function Experience() {
                     <span className="part__text">
                       <span className="part__piece">
                         {r.pieceName}
-                        {isSelected && <span className="part__status part__status--on">Selected</span>}
                         {isOn && <span className="part__status">On the figure</span>}
                       </span>
                       <span className="part__title">{r.title}</span>
@@ -138,11 +135,9 @@ export function Experience() {
         </div>
 
         <figure className="station__stage">
-          <figcaption className="stage__head">
-            <span className="stage__label">Assembly platform</span>
-            <span className="stage__count" aria-live="polite">
-              {attached.size} of {experience.length} attached
-            </span>
+          {/* announced to screen readers as accessories go on and come off */}
+          <figcaption className="visually-hidden" aria-live="polite">
+            {attached.size} of {experience.length} accessories on the figure
           </figcaption>
           <Minifig className="stage__fig" {...profile.minifig} accessories={accessories} label={figLabel} />
           <svg className="stage__base" viewBox="0 -6 160 22" aria-hidden="true">
@@ -153,9 +148,7 @@ export function Experience() {
 
         <article id={detailId} className="station__detail" aria-live="polite" aria-labelledby={`${detailId}-title`}>
           <div key={selected} className={picks > 0 ? 'detail__body detail__body--swap' : 'detail__body'}>
-            <p className="detail__kicker">
-              Part {String(selected + 1).padStart(2, '0')} · {role.pieceName}
-            </p>
+            <p className="detail__kicker">{role.pieceName}</p>
             <h3 id={`${detailId}-title`} className="detail__title">
               {role.title}
             </h3>

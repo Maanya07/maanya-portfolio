@@ -37,13 +37,6 @@
   color: var(--red);
 }
 
-.booklet__title {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  text-align: right;
-}
-
 .booklet__page {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);

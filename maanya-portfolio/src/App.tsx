@@ -1,10 +1,10 @@
 import { Fragment, useEffect } from 'react'
 import { profile } from './data/profile'
-import { books } from './data/books'
-import { Brick } from './components/bricks/Brick'
+import { isReadyInterest, readyInterests } from './interests'
+import { BrickMark } from './components/brand/BrickMark'
 import { Home } from './pages/Home'
 import { Research } from './pages/Research'
-import { Bookshelf } from './pages/Bookshelf'
+import { BeyondTheBricks } from './pages/BeyondTheBricks'
 import { NotFound } from './pages/NotFound'
 import { Link } from './components/Link'
 import { useRoute, useScrollManagement, useUrl, type Route } from './router'
@@ -13,28 +13,27 @@ import './App.css'
 const TITLES: Record<Route, string> = {
   home: `${profile.name} · Portfolio`,
   research: `Research · ${profile.name}`,
-  bookshelf: `Bookshelf · ${profile.name}`,
+  beyond: `Beyond the Bricks · ${profile.name}`,
   notFound: `Page not found · ${profile.name}`,
 }
 
 /**
- * The bookshelf stays out of the navigation (and the footer's Reading link stays plain text)
- * until src/data/books.ts has at least one book. The /bookshelf page itself always works.
+ * Section links point at the home page, so they work from every page.
+ * Beyond the Bricks appears once at least one interest section is ready (see src/interests/).
  */
-const SHOW_BOOKSHELF = books.length > 0
-
-/** Section links point at the home page, so they work from every page. */
 const NAV: { label: string; to: string; route?: Route }[] = [
   { label: 'Experience', to: '/#experience' },
   { label: 'Projects', to: '/#projects' },
   { label: 'Research', to: '/research', route: 'research' },
-  ...(SHOW_BOOKSHELF ? [{ label: 'Bookshelf', to: '/bookshelf', route: 'bookshelf' as const }] : []),
   { label: 'Skills', to: '/#skills' },
+  ...(readyInterests.length > 0 ? [{ label: 'Beyond the Bricks', to: '/beyond-the-bricks', route: 'beyond' as const }] : []),
 ]
 
+/** A footer interest links to its section only while that section is on the page. */
 const interestLink = (interest: string): string | undefined => {
   const to = profile.interestLinks[interest]
-  return to === '/bookshelf' && !SHOW_BOOKSHELF ? undefined : to
+  const section = to?.split('#')[1]
+  return to && (!section || isReadyInterest(section)) ? to : undefined
 }
 
 function App() {
@@ -54,9 +53,7 @@ function App() {
       <header className="topbar">
         <div className="topbar__inner">
           <Link className="brand" to="/" aria-label={`${profile.name}, home`}>
-            <svg viewBox="0 -6 40 30" aria-hidden="true">
-              <Brick x={0} y={0} w={2} h={3} c="red" />
-            </svg>
+            <BrickMark className="brand__mark" print />
             <span>{profile.name}</span>
           </Link>
           {/* phones: Résumé moves up beside the name so the section links fit on one row */}
@@ -85,7 +82,7 @@ function App() {
       <main id="main" className="page" tabIndex={-1}>
         {route === 'home' && <Home />}
         {route === 'research' && <Research />}
-        {route === 'bookshelf' && <Bookshelf />}
+        {route === 'beyond' && <BeyondTheBricks />}
         {route === 'notFound' && <NotFound />}
       </main>
 
@@ -102,7 +99,7 @@ function App() {
                 <Fragment key={interest}>
                   {i > 0 && ' · '}
                   {to ? (
-                    <Link to={to} className="footer__interest" aria-current={routeFromTo(to) === route ? 'page' : undefined}>
+                    <Link to={to} className="footer__interest">
                       {interest}
                     </Link>
                   ) : (
@@ -121,10 +118,6 @@ function App() {
       </footer>
     </>
   )
-}
-
-function routeFromTo(to: string): Route | undefined {
-  return to === '/bookshelf' ? 'bookshelf' : NAV.find((n) => n.to === to)?.route
 }
 
 export default App

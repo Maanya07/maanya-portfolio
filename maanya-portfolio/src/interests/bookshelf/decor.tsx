@@ -1,5 +1,5 @@
-import { Brick } from '../bricks/Brick'
-import { PALETTE as C, SEAM } from '../bricks/palette'
+import { Brick } from '../../components/bricks/Brick'
+import { PALETTE as C, SEAM } from '../../components/bricks/palette'
 
 /** Small brick builds that sit on and around the bookcase. Decorative only. */
 
@@ -45,21 +45,13 @@ export function BrickPlant({ className }: { className?: string }) {
   )
 }
 
-/** Three books lying flat, stacked. */
-export function BookStack({ className }: { className?: string }) {
-  const books = [
-    { y: 44, w: 50, x: 4, c: C.blue },
-    { y: 34, w: 44, x: 8, c: C.yellow },
-    { y: 25, w: 46, x: 5, c: C.red },
-  ]
+/** A brick-built bookend: a column of 1x1 bricks on a two-stud foot that slides under the last book. */
+export function Bookend({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 60 56" aria-hidden="true">
-      {books.map((b) => (
-        <g key={b.y}>
-          <rect x={b.x} y={b.y} width={b.w} height={10} rx={1.5} fill={b.c.base} stroke={SEAM} strokeWidth={1} />
-          <rect x={b.x + 1.5} y={b.y + 1} width={b.w - 3} height={1.6} rx={0.8} fill={b.c.light} />
-          <rect x={b.x + b.w - 8} y={b.y + 1} width={6} height={8} fill={C.white.base} opacity={0.85} />
-        </g>
+    <svg className={className} viewBox="0 -6 40 110" aria-hidden="true">
+      <Brick x={0} y={12} w={2} h={1} c="blue" />
+      {[0, 3, 6, 9].map((y) => (
+        <Brick key={y} x={1} y={y} w={1} h={3} c={y === 0 ? 'yellow' : 'blue'} studs={y === 0} />
       ))}
     </svg>
   )

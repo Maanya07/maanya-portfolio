@@ -8,15 +8,16 @@ Run `npm run dev` to preview changes, and `npm run build` to check that everythi
 - a booklet page with no text;
 - a research section with no paragraphs or bullets;
 - a project with `status: 'draft'`;
-- the Bookshelf link in the top navigation and the footer's "Reading" link, until
-  `src/data/books.ts` has at least one book. The `/bookshelf` page itself always works.
+- a Beyond the Bricks section whose interest isn't ready, such as the bookshelf with no books
+  (and Beyond the Bricks itself in the navigation, until one section is ready).
 
 There are no "coming soon" placeholders, so the site always looks finished. Your private
 checklist of open items is `CONTENT_TODO.md`, which Git doesn't track.
 
 | What | File |
 | --- | --- |
-| Books and reviews | `src/data/books.ts` |
+| Books and reviews (Beyond the Bricks) | `src/data/books.ts` |
+| Beyond the Bricks sections | `src/interests/index.ts` |
 | Research projects | `src/data/research.ts` |
 | Project kits (Kit-O-Matic) | `src/data/projects.ts` |
 | Profile, experience, skills | `src/data/profile.ts` |
@@ -25,57 +26,85 @@ checklist of open items is `CONTENT_TODO.md`, which Git doesn't track.
 
 ## Add a book
 
+My Bookshelf is the first section of Beyond the Bricks (`/beyond-the-bricks`).
+
 1. Open `src/data/books.ts`.
 2. Copy the commented template at the top into the `books` list (between the `[` and `]`).
 3. Fill in `id`, `title`, `author` and `status`, and delete any lines you don't need.
 
-Bookshelf appears in the navigation (and "Reading" in the footer becomes a link) as soon as
-the list has one book. Nothing else needs to change.
-
 ```ts
 export const books: Book[] = [
   {
-    id: 'the-book-title',      // lowercase-with-dashes; becomes /bookshelf?book=the-book-title
+    id: 'the-book-title',      // lowercase-with-dashes; becomes /beyond-the-bricks?book=the-book-title
     title: 'The Book Title',
     author: 'Author Name',
     status: 'reading',         // 'reading' | 'finished' | 'want'
+    genres: ['Memoir', 'Philosophy'],
   },
 ]
 ```
 
-The status picks the shelf: Currently reading, Finished or Want to read.
+All books stand together on one shelf, in the order they're listed in this file; a second row appears only when they no longer fit on one. The book you're reading wears a small bookmark ribbon. The filter buttons (Currently reading, Finished, Want to read, Favorites) appear for whatever is on the shelf, once there's more than one to choose from.
 
 Optional extras:
-- `favorite: true`: adds a gold stud on top of the spine and includes the book in the Favorites filter.
 - `rating: 1–5`: shown as five studs.
-- `genre`, `tags: ['…']`.
+- `favorite: true`: adds a gold stud on top of the spine and a Favorites filter.
 - `started` and `finished`: free text, e.g. `'Nov 2026'`.
-- `cover: '/books/file.jpg'`: put the image in `public/books/`. Without one, an illustrated cover is drawn.
-- `spine: { color, height, thickness }`
-  - `color` is any brick color in `src/components/bricks/palette.ts`: `red`, `blue`, `sky`, `yellow`, `green`, `orange`, `tan`, `brown`, `darkGray`, `white` and others.
-  - `height` is `short`, `medium` or `tall`; `thickness` is `thin`, `medium` or `thick`.
-  - Leave out any of these and a consistent look is chosen for you.
+- `tags: ['…']`.
+- `cover: '/books/file.jpg'`: put the image in `public/books/`. Without one, an illustrated cover is drawn from the spine.
 
-Each book has its own shareable link: `maanya.dev/bookshelf?book=<id>`.
+Each book has its own shareable link: `maanya.dev/beyond-the-bricks?book=<id>`. Old `maanya.dev/bookshelf?book=<id>` links still work; they move to the new address.
+
+## Design a spine
+
+Give a book a spine that echoes its cover. Every setting is optional:
+
+```ts
+spine: {
+  color: 'sandGreen',   // any brick color in src/components/bricks/palette.ts
+  height: 'tall',       // 'short' | 'medium' | 'tall'
+  thickness: 'thin',    // 'thin' | 'medium' | 'thick'
+  lettering: 'serif',   // 'sans' (default) | 'serif' | 'heavy' (bold capitals)
+  ink: 'white',         // title color; defaults to a readable one for the spine
+  detail: 'hills',      // 'bands' (default) | 'rules' (fine double lines) | 'hills' (a landscape at the foot) | 'plain'
+  accent: 'tan',        // color of the detail
+},
+```
+
+Colors include `red`, `blue`, `sky`, `yellow`, `green`, `sandGreen`, `orange`, `tan`, `brown`, `darkGray`, `black` and `white`. The illustrated cover in the reading journal uses the same design. A long title wraps onto a second line on a medium or thick spine; on a thin spine, choose `tall` so it fits.
 
 ## Write a review
 
-Add any of these fields to a book. Only the sections you fill in appear.
+Add any of these fields to a book. Only the sections you fill in appear; a book with none of them opens to a single journal page with its details.
 
 ```ts
+rating: 4,
 review: `First paragraph.
 
 Second paragraph. Leave a blank line between paragraphs. One line or a long essay both work.`,
-stayedWithMe: 'A thought or quote that stuck.',
-favoriteMoments: ['A moment', 'Another moment'],
-recommendTo: 'Who would enjoy it.',
-spoilers: ['favoriteMoments'],   // hides those sections until the reader clicks "Show spoilers"
-// spoilers: true                // hides review, stayedWithMe and favoriteMoments
+stayedWithMe: 'What stayed with me.',
+questioned: 'What I questioned.',
+recommendTo: 'Who I would recommend it to.',
+spoilers: ['questioned'],   // hides those sections until the reader clicks "Show spoilers"
+// spoilers: true           // hides every section except the recommendation
 ```
 
-Use backticks (`` ` ``) around a review that spans several lines.
+Use backticks (`` ` ``) around text that spans several lines. `favoriteMoments: ['…', '…']` is also available as a list.
 
-**Test fixtures:** to try the shelf before you've added books, open `/bookshelf?samples=1` in `npm run dev`. It loads the fixtures in `src/data/books.sample.ts`. They never appear otherwise, and they are never included in the production build.
+**Test fixtures:** to try the shelf with more books, open `/beyond-the-bricks?samples=1` (10 sample books) or `/beyond-the-bricks?samples=30` (30 books, to see the shelf wrap) in `npm run dev`. They come from `src/data/books.sample.ts`, never appear otherwise, and are never included in the production build.
+
+## Add an interest to Beyond the Bricks
+
+Each interest is its own section on `/beyond-the-bricks`, with its own interactive LEGO creation.
+
+1. Create a folder `src/interests/<id>/` (for example `src/interests/piano/`) with a component for the section, plus its CSS and any data it needs.
+2. Register it in `src/interests/index.ts`: `{ id, title, intro, brick, ready, Section }`.
+   - `id` is the section's anchor: `/beyond-the-bricks#<id>`.
+   - `brick` is the color of the small brick beside the title.
+   - `ready` decides whether the section shows. Tie it to the data (the bookshelf uses `books.length > 0`), so an unfinished interest never appears.
+3. To link a footer interest to it, add the interest to `profile.interestLinks` in `src/data/profile.ts`, e.g. `Piano: '/beyond-the-bricks#piano'`. The link only shows while the section is ready.
+
+Beyond the Bricks appears in the navigation as soon as one interest is ready.
 
 ## Add a research project
 

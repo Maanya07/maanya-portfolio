@@ -46,14 +46,11 @@ export function Research() {
   const count = research.length
 
   return (
-    <Panel
-      id="research"
-      label="Research"
-      meta={<span>Research desk · {count} {count === 1 ? 'study' : 'studies'}</span>}
-    >
-      <p className="lede">
-        Each study I’ve worked on has its own folder. Select one to open the research file.
-      </p>
+    <Panel id="research" label="Research">
+      {/* with a single study its file is already open below, so the instruction only appears once there's a choice */}
+      {count > 1 && (
+        <p className="lede">Each study I’ve worked on has its own folder. Select one to open the research file.</p>
+      )}
 
       <div className="lab">
         <figure className="lab__desk">

@@ -58,16 +58,15 @@ export function Kit({ project, animate }: KitProps) {
           <div className="boxart__stage">
             <SceneArt scene={project.scene} label={project.sceneLabel} />
           </div>
-          {(project.period || project.tech.length > 0) && (
+          {project.period && (
             <figcaption className="boxart__foot">
               <span>{project.period}</span>
-              {project.tech.length > 0 && <span>{project.tech.length} parts</span>}
             </figcaption>
           )}
         </figure>
 
         <div className="kit__info">
-          <p className="kit__kicker">Kit {project.slot}{project.location ? ` · ${project.location}` : ''}</p>
+          {project.location && <p className="kit__kicker">{project.location}</p>}
           <h3 id={headingId} className="kit__name">{project.name}</h3>
           {project.subtitle && <p className="kit__subtitle">{project.subtitle}</p>}
 

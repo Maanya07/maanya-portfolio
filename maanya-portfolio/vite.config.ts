@@ -6,10 +6,11 @@ import { defineConfig, type Plugin } from 'vite'
 /**
  * The site is one React app with a few pages (see src/router.ts).
  * Static hosts only serve files that exist, so the build writes a copy of index.html
- * for every page: dist/research/index.html, dist/bookshelf/index.html, and dist/404.html.
+ * for every page: dist/research/index.html, dist/beyond-the-bricks/index.html, and dist/404.html.
  * Opening or refreshing maanya.dev/research then works without any host rewrite rules.
+ * bookshelf/ stays so old links still load; the app then moves them to /beyond-the-bricks.
  */
-const PAGES = ['research', 'bookshelf']
+const PAGES = ['research', 'beyond-the-bricks', 'bookshelf']
 
 function pageEntries(): Plugin {
   return {

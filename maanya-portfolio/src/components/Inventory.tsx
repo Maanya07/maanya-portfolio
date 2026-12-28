@@ -3,7 +3,7 @@ import { Panel } from './Panel'
 
 export function Inventory() {
   return (
-    <Panel id="skills" label="Parts inventory" meta={<span>Skills · coursework · campus</span>}>
+    <Panel id="skills" label="Parts inventory">
       <div className="inventory">
         {inventory.map((group) => (
           <section key={group.title} className="callout" aria-label={group.title}>

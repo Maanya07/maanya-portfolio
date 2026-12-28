@@ -25,6 +25,7 @@ export const profile = {
   education: {
     school: 'Northeastern University',
     degree: 'B.S. in Computer Science',
+    concentration: 'Artificial Intelligence',
     minor: 'Economics',
     graduation: 'May 2028',
     location: 'Boston, MA',
@@ -40,8 +41,8 @@ export const profile = {
   // Minifigure colors (any brick color from components/bricks/palette.ts)
   minifig: { hair: 'darkBrown', torso: 'red', legs: 'blue' } satisfies Record<string, BrickColor>,
   interests: ['Chess', 'Piano', 'Reading', 'Pilates'],
-  /** Interests that open a page of their own */
-  interestLinks: { Reading: '/bookshelf' } as Record<string, string>,
+  /** Interests that link to their section of Beyond the Bricks (shown only once that section is on the page) */
+  interestLinks: { Reading: '/beyond-the-bricks#bookshelf' } as Record<string, string>,
 }
 
 export const experience: Role[] = [

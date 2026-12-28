@@ -3,20 +3,35 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 /**
  * A very small History API router: three pages don't need a routing library.
  *
- *   /            home (profile, experience, projects, skills)
- *   /research    research desk
- *   /bookshelf   bookshelf (a review opens with ?book=<id>)
+ *   /                    home (profile, experience, projects, skills)
+ *   /research            research desk
+ *   /beyond-the-bricks   personal interests; the bookshelf is #bookshelf (a review opens with ?book=<id>)
  *
- * The production build also writes research/index.html and bookshelf/index.html
- * (see vite.config.ts), so opening or refreshing those URLs works on any static host.
+ * The production build also writes an index.html for each page (see vite.config.ts),
+ * so opening or refreshing those URLs works on any static host.
  */
 
-export type Route = 'home' | 'research' | 'bookshelf' | 'notFound'
+export type Route = 'home' | 'research' | 'beyond' | 'notFound'
 
 const ROUTES: Record<string, Route> = {
   '/': 'home',
   '/research': 'research',
-  '/bookshelf': 'bookshelf',
+  '/beyond-the-bricks': 'beyond',
+}
+
+/** Addresses that moved. The query string carries over, so /bookshelf?book=<id> keeps working. */
+const MOVED: Record<string, string> = {
+  '/bookshelf': '/beyond-the-bricks#bookshelf',
+}
+
+const cleanPath = (pathname: string) => pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/'
+
+/** Rewrite an old address to its new home, without adding a history entry. Call before the first render. */
+export function redirectMovedRoutes() {
+  const target = MOVED[cleanPath(window.location.pathname)]
+  if (!target) return
+  const next = new URL(target, window.location.origin)
+  window.history.replaceState(null, '', next.pathname + window.location.search + (window.location.hash || next.hash))
 }
 
 const NAV_EVENT = 'app:navigate'
@@ -38,8 +53,7 @@ export function useUrl() {
 }
 
 export function routeFor(pathname: string): Route {
-  const clean = pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '') || '/'
-  return ROUTES[clean] ?? 'notFound'
+  return ROUTES[cleanPath(pathname)] ?? 'notFound'
 }
 
 export function useRoute(): Route {

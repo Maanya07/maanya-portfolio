@@ -16,6 +16,8 @@ export const PALETTE = {
   darkBrown: { base: '#4A3022', light: '#634434', dark: '#301E15', ink: '#FFFFFF' },
   green: { base: '#67A862', light: '#80BB7B', dark: '#4F8A4B', ink: '#222833' },
   orange: { base: '#E58A3A', light: '#EEA25F', dark: '#BE6C24', ink: '#222833' },
+  /** LEGO Sand Green: a soft, matte sage */
+  sandGreen: { base: '#A0BCAC', light: '#B6CCBF', dark: '#7F9C8B', ink: '#222833' },
 } as const
 
 export type BrickColor = keyof typeof PALETTE
